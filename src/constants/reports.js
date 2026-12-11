@@ -163,6 +163,8 @@ export const REPORT_COLUMN_LABELS = {
   organization_name: LABEL_ORGANIZATION,
   act_date: 'Дата акта',
   act_number: 'Номер акта',
+  has_printed: 'Есть в печатном виде',
+  has_department_report: 'Есть в отчёте кафедры',
   result_date: 'Дата получения результата',
   activity_type: 'Вид деятельности',
   result_category: 'Категория (Результат)',
