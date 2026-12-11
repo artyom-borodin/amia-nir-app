@@ -1,4 +1,5 @@
-import { TABLE_KEYS } from './endpoints.js'
+import { ENDPOINTS, TABLE_KEYS } from './endpoints.js'
+import { PERSON_SEARCH_ORDERING } from './api.js'
 import { TEXT_RESULTS_GROUP, TEXT_DICTS_GROUP, TEXT_TABLE_FALLBACK } from './texts.js'
 
 export const REPORT_KIND_SUMMARY = 'summary'
@@ -76,6 +77,30 @@ export function getTableGroupTitle(key) {
 export function getEndpoint(key) {
   const t = getTable(key)
   return t ? t.endpoint : key
+}
+
+export const SERVER_SEARCH_ENDPOINTS = Object.freeze([
+  ENDPOINTS.CADET,
+  ENDPOINTS.STUDENT,
+  ENDPOINTS.FPK_STUDENT,
+  ENDPOINTS.EMPLOYEE,
+  getEndpoint(ENDPOINTS.PROBLEM_GROUPS),
+  getEndpoint(ENDPOINTS.CONFERENCE_PARTS)
+])
+
+const SERVER_SEARCH_ORDERINGS = Object.freeze({
+  [ENDPOINTS.CADET]: PERSON_SEARCH_ORDERING,
+  [ENDPOINTS.STUDENT]: PERSON_SEARCH_ORDERING,
+  [ENDPOINTS.FPK_STUDENT]: PERSON_SEARCH_ORDERING,
+  [ENDPOINTS.EMPLOYEE]: PERSON_SEARCH_ORDERING
+})
+
+export function isServerSearchEndpoint(endpoint) {
+  return SERVER_SEARCH_ENDPOINTS.includes(getEndpoint(endpoint))
+}
+
+export function getServerSearchOrdering(endpoint) {
+  return SERVER_SEARCH_ORDERINGS[getEndpoint(endpoint)] || null
 }
 
 export function hasReportKind(kind) {

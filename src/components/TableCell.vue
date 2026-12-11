@@ -2,7 +2,7 @@
   <span v-if="prop === TABLE_ID_PROP" class="nir-id-badge">#{{ cellValue }}</span>
   <el-popover v-else-if="hasRichCards" v-bind="ENTITY_POPOVER_ATTRS">
     <template #reference>
-      <span class="nir-cell nir-cell-card-trigger">
+      <span class="nir-cell nir-cell-card-trigger" @mouseenter="prefetchCard">
         <span class="nir-cell-trigger-text">{{ triggerText }}</span>
         <span v-if="extraCount > 0" class="nir-cell-more-badge">{{ formatMoreCount(extraCount) }}</span>
       </span>
@@ -28,7 +28,7 @@
   >
     {{ formattedValue }}
   </el-tag>
-  <span v-else class="nir-cell" :title="formattedValue">{{ formattedValue }}</span>
+  <span v-else class="nir-cell" :title="formattedValue" @mouseenter="prefetchCard">{{ formattedValue }}</span>
 </template>
 
 <script setup>
@@ -44,7 +44,7 @@ import { LIST_JOINER } from '../constants/formats.js'
 import { TEXT_GROUP_MEMBERS_TITLE, formatMoreCount } from '../constants/texts.js'
 import { TABLE_MEMBERS_COUNT_PROP } from '../constants/reports.js'
 import { formatTableCell, isTagColumn, resolveCellTagType } from '../utils/format.js'
-import { resolveCellCards } from '../utils/entityCards.js'
+import { resolveCellCards, resolveCellCardRefs } from '../utils/entityCards.js'
 import { useDictionariesStore } from '../stores/dictionaries.js'
 import EntityCard from './EntityCard.vue'
 
@@ -62,6 +62,7 @@ const cellValue = computed(() => {
 })
 
 const cards = computed(() => resolveCellCards(props.row, props.prop, store))
+
 const hasRichCards = computed(() => {
   if (!cards.value || !cards.value.length) return false
   if (props.prop === TABLE_MEMBERS_COUNT_PROP) return true
@@ -89,4 +90,10 @@ const extraCount = computed(() => {
   if (!cards.value || cards.value.length <= MULTI_CARD_PREVIEW_LIMIT) return 0
   return cards.value.length - MULTI_CARD_PREVIEW_LIMIT
 })
+
+function prefetchCard() {
+  for (const ref of resolveCellCardRefs(props.row, props.prop)) {
+    store.ensureCard(ref.endpoint, ref.id)
+  }
+}
 </script>

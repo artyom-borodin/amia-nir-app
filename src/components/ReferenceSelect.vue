@@ -14,6 +14,8 @@
         :popper-class="REF_POPPER_CLASS"
         class="nir-ref-select"
         @change="$emit(UPDATE_MODEL_EVENT, $event)"
+        @visible-change="onVisibleChange"
+        @end-reached="onEndReached"
       >
         <template v-if="multiple" #tag>
           <span v-if="selectedItems.length > 0" class="nir-ref-multi-summary">
@@ -53,6 +55,12 @@
         <el-option v-for="o in options" :key="o.value" :value="o.value" :label="o.label">
           <EntityCard :card="o.card" :label="o.label" />
         </el-option>
+        <template #loading>
+          <div class="nir-ref-empty">
+            <el-icon class="is-loading nir-ref-loading-icon"><Loading /></el-icon>
+            <div class="nir-ref-empty-title">{{ TEXT_LOADING }}</div>
+          </div>
+        </template>
         <template #empty>
           <div class="nir-ref-empty">
             <div class="nir-ref-empty-title">{{ emptyState.title }}</div>
@@ -102,8 +110,9 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { Loading } from '@element-plus/icons-vue'
 import { useDictionarySelect } from '../composables/useDictionarySelect.js'
 import {
   TEXT_ALL,
@@ -119,6 +128,7 @@ import {
   TEXT_NO_LEARNER_GROUPS_HINT,
   TEXT_NO_SEARCH_RESULTS,
   TEXT_NO_SEARCH_RESULTS_HINT,
+  TEXT_LOADING,
   TEXT_MULTI_SEARCH_PLACEHOLDER,
   TEXT_SELECTED_COUNT,
   TEXT_FOUND_COUNT,
@@ -133,7 +143,8 @@ import {
   DICT_VALUE_FIELD,
   DICT_LABEL_FIELD,
   REF_POPPER_CLASS,
-  ENTITY_POPOVER_ATTRS
+  ENTITY_POPOVER_ATTRS,
+  END_REACHED_BOTTOM
 } from '../constants/ui.js'
 import { ENDPOINTS } from '../constants/endpoints.js'
 import { getEndpoint } from '../constants/tables.js'
@@ -158,17 +169,38 @@ const props = defineProps({
 const emit = defineEmits([UPDATE_MODEL_EVENT])
 
 const router = useRouter()
-const { options, allOptions, loading, search } = useDictionarySelect(
-  props.endpoint,
-  props.valueField,
-  props.labelField,
-  () => props.queryParams,
-  (list) => {
-    if (!props.multiple && !isEmptyValue(props.modelValue) && !list.some((o) => o.value === props.modelValue)) {
-      emit(UPDATE_MODEL_EVENT, null)
-    }
+const { options, allOptions, loading, loaded, currentSearchText, search, loadMore, ensureSelected } =
+  useDictionarySelect(
+    props.endpoint,
+    props.valueField,
+    props.labelField,
+    () => props.queryParams,
+    (list) => {
+      if (!props.multiple && !isEmptyValue(props.modelValue) && !list.some((o) => o.value === props.modelValue)) {
+        emit(UPDATE_MODEL_EVENT, null)
+      }
+    },
+    () => props.modelValue
+  )
+
+function onVisibleChange(visible) {
+  if (visible && !loaded.value) {
+    search('')
+  }
+}
+
+watch(
+  () => props.modelValue,
+  () => {
+    ensureSelected()
   }
 )
+
+function onEndReached(direction) {
+  if (direction === END_REACHED_BOTTOM) {
+    loadMore()
+  }
+}
 
 const selectedIds = computed(() => (Array.isArray(props.modelValue) ? props.modelValue : []))
 const selectedIdSet = computed(() => new Set(selectedIds.value))
@@ -223,6 +255,8 @@ const normEndpoint = computed(() => getEndpoint(props.endpoint))
 const isMissingDependency = computed(() => props.queryParams === null)
 const isFilteredEmpty = computed(
   () =>
+    loaded.value &&
+    !currentSearchText.value &&
     !loading.value &&
     props.queryParams !== null &&
     props.queryParams !== undefined &&
@@ -234,6 +268,12 @@ const emptyState = computed(() => {
     return {
       title: TEXT_SELECT_LEARNER_FIRST,
       hint: TEXT_SELECT_LEARNER_HINT
+    }
+  }
+  if (loaded.value && currentSearchText.value && options.value.length === 0) {
+    return {
+      title: TEXT_NO_SEARCH_RESULTS,
+      hint: TEXT_NO_SEARCH_RESULTS_HINT
     }
   }
   if (isFilteredEmpty.value) {
@@ -248,12 +288,6 @@ const emptyState = computed(() => {
         title: TEXT_NO_LEARNER_GROUPS,
         hint: TEXT_NO_LEARNER_GROUPS_HINT
       }
-    }
-  }
-  if (allOptions.value.length > 0 && options.value.length === 0) {
-    return {
-      title: TEXT_NO_SEARCH_RESULTS,
-      hint: TEXT_NO_SEARCH_RESULTS_HINT
     }
   }
   return {
@@ -278,5 +312,5 @@ function goAdd() {
   window.open(resolved.href, NEW_TAB_TARGET)
 }
 
-onMounted(() => search(''))
+onMounted(() => ensureSelected())
 </script>

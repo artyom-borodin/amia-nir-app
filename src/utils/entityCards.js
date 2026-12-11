@@ -447,24 +447,30 @@ function extractLearnerRef(row) {
 
 function resolveCardWithFallback(store, endpoint, id, hasFallback, buildFn) {
   if (!isEmptyValue(id)) {
-    const dictCard = store?.getCard(endpoint, id)
+    const dictCard = store?.peekCard(endpoint, id)
     if (dictCard) return [dictCard]
   }
   return hasFallback ? [buildFn().card] : null
+}
+
+function memberRefs(row) {
+  const refs = []
+  for (const spec of LEARNER_ENDPOINT_SPECS) {
+    const ids = row[spec.listProps[0]] || row[spec.listProps[1]] || []
+    for (const id of ids) {
+      if (!isEmptyValue(id)) refs.push({ endpoint: spec.endpoint, id })
+    }
+  }
+  return refs
 }
 
 function resolveMemberCards(row, prop, store) {
   if (prop === TABLE_MEMBERS_COUNT_PROP && (!row.members_count || Number(row.members_count) <= 0)) {
     return null
   }
-  const cards = []
-  for (const spec of LEARNER_ENDPOINT_SPECS) {
-    const ids = row[spec.listProps[0]] || row[spec.listProps[1]] || []
-    for (const id of ids) {
-      const c = store?.getCard(spec.endpoint, id)
-      if (c) cards.push(c)
-    }
-  }
+  const cards = memberRefs(row)
+    .map((ref) => store?.peekCard(ref.endpoint, ref.id))
+    .filter(Boolean)
   if (cards.length) return cards
   if (Array.isArray(row.members_fio) && row.members_fio.length) {
     return row.members_fio.map(plainCard)
@@ -472,7 +478,11 @@ function resolveMemberCards(row, prop, store) {
   return null
 }
 
-export function resolveCellCards(row, prop, store) {
+function endpointRef(endpoint, id) {
+  return isEmptyValue(id) ? [] : [{ endpoint, id }]
+}
+
+function resolveCellCardTarget(row, prop) {
   if (!row || !prop) return null
 
   if (
@@ -480,68 +490,85 @@ export function resolveCellCards(row, prop, store) {
     (prop === 'fio' && (extractLearnerRef(row) || row.category || row.group))
   ) {
     const ref = extractLearnerRef(row)
-    return resolveCardWithFallback(
-      store,
-      ref?.endpoint,
-      ref?.id,
-      !isEmptyValue(row[prop]),
-      () => buildLearnerOption(row, ref?.kind || '')
-    )
+    return {
+      refs: ref ? [{ endpoint: ref.endpoint, id: ref.id }] : [],
+      buildCards: (store) =>
+        resolveCardWithFallback(store, ref?.endpoint, ref?.id, !isEmptyValue(row[prop]), () =>
+          buildLearnerOption(row, ref?.kind || '')
+        )
+    }
   }
 
   if (prop === 'members_fio' || prop === TABLE_MEMBERS_COUNT_PROP) {
-    return resolveMemberCards(row, prop, store)
+    return {
+      refs: memberRefs(row),
+      buildCards: (store) => resolveMemberCards(row, prop, store)
+    }
   }
 
   if (prop === 'supervisor_display' || prop === 'pps') {
-    return resolveCardWithFallback(
-      store,
-      ENDPOINTS.EMPLOYEE,
-      row.supervisor ?? row.supervisor_id,
-      !isEmptyValue(row[prop]),
-      () => buildEmployeeOption(row)
-    )
+    const id = row.supervisor ?? row.supervisor_id
+    return {
+      refs: endpointRef(ENDPOINTS.EMPLOYEE, id),
+      buildCards: (store) =>
+        resolveCardWithFallback(store, ENDPOINTS.EMPLOYEE, id, !isEmptyValue(row[prop]), () =>
+          buildEmployeeOption(row)
+        )
+    }
   }
 
   if (prop === 'conference_title') {
     const linkId = row.conference_link ?? row.conference_link_id
     if (!isEmptyValue(linkId)) {
-      return resolveCardWithFallback(
-        store,
-        ENDPOINTS.CONFERENCE_PARTS,
-        linkId,
-        !isEmptyValue(row.conference_title) || !isEmptyValue(row.conference_report_title),
-        () => buildConferenceLinkOption(row)
-      )
+      return {
+        refs: endpointRef(ENDPOINTS.CONFERENCE_PARTS, linkId),
+        buildCards: (store) =>
+          resolveCardWithFallback(
+            store,
+            ENDPOINTS.CONFERENCE_PARTS,
+            linkId,
+            !isEmptyValue(row.conference_title) || !isEmptyValue(row.conference_report_title),
+            () => buildConferenceLinkOption(row)
+          )
+      }
     }
-    return resolveCardWithFallback(
-      store,
-      ENDPOINTS.CONFERENCE_INFOS,
-      row.conference ?? row.conference_id,
-      !isEmptyValue(row.conference_title),
-      () => (!isEmptyValue(row.conference_report_title) ? buildConferenceLinkOption(row) : buildEventOption(row))
-    )
+    const id = row.conference ?? row.conference_id
+    return {
+      refs: endpointRef(ENDPOINTS.CONFERENCE_INFOS, id),
+      buildCards: (store) =>
+        resolveCardWithFallback(
+          store,
+          ENDPOINTS.CONFERENCE_INFOS,
+          id,
+          !isEmptyValue(row.conference_title),
+          () =>
+            !isEmptyValue(row.conference_report_title)
+              ? buildConferenceLinkOption(row)
+              : buildEventOption(row)
+        )
+    }
   }
 
   if (prop === 'contest_title') {
-    return resolveCardWithFallback(
-      store,
-      ENDPOINTS.CONTEST_INFOS,
-      row.contest ?? row.contest_id,
-      !isEmptyValue(row.contest_title),
-      () => buildEventOption(row)
-    )
+    const id = row.contest ?? row.contest_id
+    return {
+      refs: endpointRef(ENDPOINTS.CONTEST_INFOS, id),
+      buildCards: (store) =>
+        resolveCardWithFallback(store, ENDPOINTS.CONTEST_INFOS, id, !isEmptyValue(row.contest_title), () =>
+          buildEventOption(row)
+        )
+    }
   }
 
   if (prop === 'problem_group_name' || prop === 'group_name') {
     const groupId = row.problem_group ?? row.problem_group_id ?? (prop === 'group_name' ? row.id : null)
-    return resolveCardWithFallback(
-      store,
-      ENDPOINTS.PROBLEM_GROUPS,
-      groupId,
-      !isEmptyValue(row[prop]),
-      () => buildProblemGroupOption(row)
-    )
+    return {
+      refs: endpointRef(ENDPOINTS.PROBLEM_GROUPS, groupId),
+      buildCards: (store) =>
+        resolveCardWithFallback(store, ENDPOINTS.PROBLEM_GROUPS, groupId, !isEmptyValue(row[prop]), () =>
+          buildProblemGroupOption(row)
+        )
+    }
   }
 
   if (
@@ -549,13 +576,17 @@ export function resolveCellCards(row, prop, store) {
     (prop === 'name' && typeof row.circle === 'number' && row.circle_name === undefined)
   ) {
     const circleId = row.circle ?? row.circle_id ?? row.problem_group__circle_id
-    return resolveCardWithFallback(
-      store,
-      ENDPOINTS.SCIENCE_CIRCLES,
-      circleId,
-      !isEmptyValue(row[prop]),
-      () => buildScienceCircleOption(row)
-    )
+    return {
+      refs: endpointRef(ENDPOINTS.SCIENCE_CIRCLES, circleId),
+      buildCards: (store) =>
+        resolveCardWithFallback(
+          store,
+          ENDPOINTS.SCIENCE_CIRCLES,
+          circleId,
+          !isEmptyValue(row[prop]),
+          () => buildScienceCircleOption(row)
+        )
+    }
   }
 
   const isSubdivisionProp =
@@ -564,26 +595,39 @@ export function resolveCellCards(row, prop, store) {
       (typeof row.department === 'number' || typeof row.faculty === 'number') &&
       row.department_name === undefined)
 
-  if (isSubdivisionProp) {
-    const facultyId = asNumber(row.faculty)
-    const subId = LEARNER_SUBDIV_PROPS.includes(prop)
-      ? row.learner_subdivision_id ?? facultyId
-      : asNumber(row.department) ??
-        row.department_id ??
-        row.supervisor__subdivision_id ??
-        facultyId
+  if (!isSubdivisionProp) return null
 
-    if (!isEmptyValue(subId)) {
-      const dictCard = store?.getCard(ENDPOINTS.SUBDIVISION, subId)
-      if (dictCard) return [dictCard]
+  const facultyId = asNumber(row.faculty)
+  const subId = LEARNER_SUBDIV_PROPS.includes(prop)
+    ? row.learner_subdivision_id ?? facultyId
+    : asNumber(row.department) ??
+      row.department_id ??
+      row.supervisor__subdivision_id ??
+      facultyId
+
+  return {
+    refs: endpointRef(ENDPOINTS.SUBDIVISION, subId),
+    buildCards: (store) => {
+      if (!isEmptyValue(subId)) {
+        const dictCard = store?.peekCard(ENDPOINTS.SUBDIVISION, subId)
+        if (dictCard) return [dictCard]
+      }
+      const textVal = asString(row[prop])
+      if (textVal) {
+        const byLabel = store?.peekCardByLabel(ENDPOINTS.SUBDIVISION, textVal)
+        return [byLabel || buildSubdivisionOption(row).card]
+      }
+      return null
     }
-    const textVal = asString(row[prop])
-    if (textVal) {
-      const byLabel = store?.getCardByLabel(ENDPOINTS.SUBDIVISION, textVal)
-      return [byLabel || buildSubdivisionOption(row).card]
-    }
-    return null
   }
+}
 
-  return null
+export function resolveCellCards(row, prop, store) {
+  const target = resolveCellCardTarget(row, prop)
+  return target ? target.buildCards(store) : null
+}
+
+export function resolveCellCardRefs(row, prop) {
+  const target = resolveCellCardTarget(row, prop)
+  return target ? target.refs : []
 }

@@ -1,4 +1,5 @@
 export const TEXT_EMPTY = 'Нет данных'
+export const TEXT_LOADING = 'Загрузка...'
 export const TEXT_ACTIONS = 'Действия'
 export const TEXT_EDIT = 'Изменить'
 export const TEXT_DELETE = 'Удалить'

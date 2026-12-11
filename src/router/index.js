@@ -16,10 +16,10 @@ import {
   APP_BASE_URL
 } from '../constants/routes.js'
 
-import LoginView from '../views/LoginView.vue'
-import HomeView from '../views/HomeView.vue'
-import CrudView from '../views/CrudView.vue'
-import ReportView from '../views/ReportView.vue'
+const LoginView = () => import('../views/LoginView.vue')
+const HomeView = () => import('../views/HomeView.vue')
+const CrudView = () => import('../views/CrudView.vue')
+const ReportView = () => import('../views/ReportView.vue')
 
 const routes = [
   { path: ROUTE_LOGIN, component: LoginView, meta: { [ROUTE_META_PUBLIC]: true } },

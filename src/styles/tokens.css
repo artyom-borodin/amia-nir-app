@@ -269,6 +269,7 @@
   --nir-label-min-h: clamp(1.125rem, 1rem + 0.3vw, 1.375rem);
   --nir-ref-select-min: min(10rem, 100%);
   --nir-ref-popper-w: min(clamp(20rem, 16rem + 14vw, 27rem), 92vw);
+  --nir-ref-dropdown-h: 274px;
   --nir-ref-option-pad: var(--nir-gap-xs) var(--nir-gap-sm);
   --nir-ref-chip-pad: 0.0625rem var(--nir-gap-2xs);
   --nir-ref-selected-max-h: clamp(9.5rem, 8rem + 6vh, 12rem);

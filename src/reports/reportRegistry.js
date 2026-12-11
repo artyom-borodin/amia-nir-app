@@ -1,5 +1,5 @@
+import { defineAsyncComponent } from 'vue'
 import ReportTableView from './ReportTableView.vue'
-import DynamicsView from './DynamicsView.vue'
 import {
   REPORT_KIND_STUDENT,
   REPORT_KIND_PPS,
@@ -11,6 +11,8 @@ import {
   REPORT_KIND_FOUNDER,
   REPORT_KIND_DYNAMICS
 } from '../constants/tables.js'
+
+const DynamicsView = defineAsyncComponent(() => import('./DynamicsView.vue'))
 
 export const REPORT_VIEW_MAP = {
   [REPORT_KIND_STUDENT]: { component: ReportTableView, props: { kind: REPORT_KIND_STUDENT } },

@@ -5,12 +5,14 @@ import {
   exportUrl,
   PAGINATION_RESULTS_KEY,
   PAGINATION_COUNT_KEY,
-  RESPONSE_TYPE_BLOB
+  RESPONSE_TYPE_BLOB,
+  API_LONG_TIMEOUT_MS
 } from '../constants/api.js'
 
 function normalizeList(data) {
   if (data && Array.isArray(data[PAGINATION_RESULTS_KEY])) {
-    return { results: data[PAGINATION_RESULTS_KEY], count: data[PAGINATION_COUNT_KEY] || 0 }
+    const results = data[PAGINATION_RESULTS_KEY]
+    return { results, count: data[PAGINATION_COUNT_KEY] ?? results.length }
   }
   if (Array.isArray(data)) {
     return { results: data, count: data.length }
@@ -49,7 +51,8 @@ export function makeCrud(endpoint) {
     async exportXlsx(params = {}) {
       const res = await api.get(exportUrl(base), {
         params,
-        responseType: RESPONSE_TYPE_BLOB
+        responseType: RESPONSE_TYPE_BLOB,
+        timeout: API_LONG_TIMEOUT_MS
       })
       return res.data
     }

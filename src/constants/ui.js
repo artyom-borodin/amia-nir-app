@@ -2,6 +2,8 @@ import { TABLE_GROUP_RESULTS, TABLE_GROUP_DICTS, MENU_GROUP_REPORTS } from './ta
 
 export const UI_PAGE_SIZE = 20
 export const UI_DICT_CACHE_LIMIT = 2000
+export const UI_DICT_SEARCH_LIMIT = 50
+export const UI_SEARCH_DEBOUNCE_MS = 300
 export const UI_BLOB_REVOKE_TIMEOUT_MS = 1000
 export const UI_MOBILE_BP = 768
 
@@ -163,6 +165,7 @@ export const BADGE_TAG_PROPS = Object.freeze([
 export const POINTER_MOVE_EVT = 'pointermove'
 export const POINTER_UP_EVT = 'pointerup'
 export const WINDOW_RESIZE_EVT = 'resize'
+export const END_REACHED_BOTTOM = 'bottom'
 
 export const DICT_VALUE_FIELD = 'id'
 export const DICT_LABEL_FIELD = 'name'

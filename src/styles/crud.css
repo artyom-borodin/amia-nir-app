@@ -606,6 +606,24 @@
   line-height: var(--nir-lh-label);
 }
 
+.nir-ref-loading-icon {
+  font-size: var(--nir-font-size-lg);
+  margin-bottom: var(--nir-gap-3xs);
+  color: var(--nir-color-muted);
+}
+
+.nir-ref-popper .el-select-dropdown__loading {
+  min-height: var(--nir-ref-dropdown-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.nir-ref-popper .el-select-dropdown__loading .nir-ref-empty {
+  margin: 0;
+}
+
 .nir-entity-popover-list-wrap {
   display: flex;
   flex-direction: column;

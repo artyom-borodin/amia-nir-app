@@ -2,7 +2,7 @@ import { STORAGE_PREFIX, API_ROOT, API_PREFIX, AUTH_HEADER_NAME } from './config
 
 export { STORAGE_PREFIX }
 export { API_ROOT, API_PREFIX }
-export { API_TIMEOUT_MS } from './config.js'
+export { API_TIMEOUT_MS, API_LONG_TIMEOUT_MS } from './config.js'
 
 export const STORAGE_ACCESS_KEY = STORAGE_PREFIX + 'access'
 export const STORAGE_REFRESH_KEY = STORAGE_PREFIX + 'refresh'
@@ -52,6 +52,7 @@ export const QUERY_LIMIT = 'limit'
 export const QUERY_OFFSET = 'offset'
 export const QUERY_ORDERING = 'ordering'
 export const QUERY_SEARCH = 'search'
+export const PERSON_SEARCH_ORDERING = 'last_name_rus'
 export const QUERY_DRILL_KEY = 'drill_key'
 export const QUERY_DRILL_COL = 'drill_col'
 export const QUERY_EXPORT_COLS = 'export_cols'
