@@ -7,7 +7,7 @@
   padding: var(--nir-login-page-pad);
   min-height: var(--nir-app-h-fallback);
   min-height: var(--nir-app-h);
-  background-color: var(--nir-color-sidebar-bg);
+  background-color: var(--nir-color-app-bg);
   background-image: var(--nir-login-bg-gradient);
 }
 
@@ -15,8 +15,6 @@
   width: var(--nir-login-card-w);
   box-sizing: border-box;
   background: var(--nir-login-card-bg);
-  backdrop-filter: var(--nir-blur-login);
-  -webkit-backdrop-filter: var(--nir-blur-login);
   box-shadow: var(--nir-shadow-login);
   border: var(--nir-border-w) solid var(--nir-login-card-border);
   --el-card-padding: var(--nir-login-card-pad);

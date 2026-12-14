@@ -399,7 +399,7 @@
   min-width: var(--nir-count-badge-min-w);
   height: var(--nir-count-badge-h);
   padding: 0 var(--nir-count-badge-pad-x);
-  border-radius: var(--nir-radius-pill);
+  border-radius: var(--nir-radius-chip);
   background: var(--nir-color-accent-bg);
   border: var(--nir-border-w) solid var(--nir-color-accent-border);
   color: var(--nir-color-accent-text);

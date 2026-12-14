@@ -143,17 +143,6 @@
   font-weight: var(--nir-font-weight-semibold);
 }
 
-.nir-nav-menu .el-menu-item.is-active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: var(--nir-gap-2xs);
-  bottom: var(--nir-gap-2xs);
-  width: var(--nir-sidebar-indicator-w);
-  border-radius: var(--nir-radius-pill);
-  background: var(--nir-color-sidebar-accent);
-}
-
 .nir-nav-menu .el-menu-item.is-active .el-icon {
   color: var(--nir-color-sidebar-accent);
 }
