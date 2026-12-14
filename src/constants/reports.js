@@ -204,10 +204,10 @@ export const DYNAMICS_METRIC_KEYS = Object.freeze([...CORE_WORK_METRICS, 'circle
 export const DYNAMICS_METRICS = Object.freeze(mapReportCols(DYNAMICS_METRIC_KEYS))
 
 export const REPORT_FILTER_ENDPOINTS = {
-  cadet: 'cadet',
-  student: 'student',
-  fpk_student: 'fpk-mag-student',
-  pps: 'employee',
+  cadet: 'nir-cadet',
+  student: 'nir-student',
+  fpk_student: 'nir-fpk-mag-student',
+  pps: 'nir-employee',
   department: 'subdivision',
   subdivision: 'subdivision',
   circle: 'nir-science-circles',

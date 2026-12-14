@@ -13,10 +13,10 @@ export const ENDPOINTS = {
   STATUSES: 'student-statuses',
   CIRCLE_REPORTS: 'circle-reports',
   SUBDIVISION: 'subdivision',
-  EMPLOYEE: 'employee',
-  CADET: 'cadet',
-  STUDENT: 'student',
-  FPK_STUDENT: 'fpk-mag-student'
+  EMPLOYEE: 'nir-employee',
+  CADET: 'nir-cadet',
+  STUDENT: 'nir-student',
+  FPK_STUDENT: 'nir-fpk-mag-student'
 }
 
 export const TABLE_KEYS = {
