@@ -1,14 +1,13 @@
 import dayjs from 'dayjs'
 import { DATE_VALUE_FORMAT } from './formats.js'
-export const PERIOD_TYPES = [
-  { value: 'year', label: 'Календарный год' },
-  { value: 'quarter', label: 'Квартал' },
-  { value: 'month', label: 'Месяц' },
-  { value: 'five_year', label: 'Пятилетка' },
-  { value: 'range', label: 'Произвольный диапазон дат' },
-  { value: 'study_year', label: 'Учебный год' }
-]
-
+import {
+  TEXT_CALENDAR_YEAR_LABEL,
+  TEXT_QUARTER_LABEL,
+  TEXT_MONTH,
+  TEXT_STUDY_YEAR_LABEL,
+  TEXT_FIVE_YEAR_LABEL,
+  TEXT_RANGE_PERIOD_LABEL
+} from './texts.js'
 export const PERIOD_KIND_YEAR = 'year'
 export const PERIOD_KIND_QUARTER = 'quarter'
 export const PERIOD_KIND_MONTH = 'month'
@@ -16,13 +15,22 @@ export const PERIOD_KIND_FIVE_YEAR = 'five_year'
 export const PERIOD_KIND_RANGE = 'range'
 export const PERIOD_KIND_STUDY_YEAR = 'study_year'
 
-export const FIVE_YEAR_SPAN = 4
-export const STUDY_YEAR_START_MONTH = 8
-export const STUDY_YEAR_END_MONTH = 7
-export const MONTHS_PER_QUARTER = 3
-export const QUARTER_MIN = 1
-export const QUARTER_MAX = 4
-export const MONTH_MIN = 1
+export const PERIOD_TYPES = [
+  { value: PERIOD_KIND_YEAR, label: TEXT_CALENDAR_YEAR_LABEL },
+  { value: PERIOD_KIND_QUARTER, label: TEXT_QUARTER_LABEL },
+  { value: PERIOD_KIND_MONTH, label: TEXT_MONTH },
+  { value: PERIOD_KIND_FIVE_YEAR, label: TEXT_FIVE_YEAR_LABEL },
+  { value: PERIOD_KIND_RANGE, label: TEXT_RANGE_PERIOD_LABEL },
+  { value: PERIOD_KIND_STUDY_YEAR, label: TEXT_STUDY_YEAR_LABEL }
+]
+
+const FIVE_YEAR_SPAN = 4
+const STUDY_YEAR_START_MONTH = 8
+const STUDY_YEAR_END_MONTH = 7
+const MONTHS_PER_QUARTER = 3
+const QUARTER_MIN = 1
+const QUARTER_MAX = 4
+const MONTH_MIN = 1
 export const MONTH_MAX = 12
 export const QUARTERS = [QUARTER_MIN, 2, 3, QUARTER_MAX]
 const DEFAULT_QUARTER = '1'
@@ -48,7 +56,7 @@ export function defaultPeriod() {
   }
 }
 
-export function studyYearToRange(studyYear) {
+function studyYearToRange(studyYear) {
   if (!studyYear || typeof studyYear !== 'string') return {}
   const parts = studyYear.split('/')
   if (parts.length !== 2) return {}
@@ -61,7 +69,7 @@ export function studyYearToRange(studyYear) {
   }
 }
 
-export function fiveYearToRange(startYear) {
+function fiveYearToRange(startYear) {
   const year = parseInt(startYear, 10)
   if (!year) return {}
   return {
@@ -70,34 +78,34 @@ export function fiveYearToRange(startYear) {
   }
 }
 
-export function quarterToRange(year, quarter) {
-  const val_year = parseInt(year, 10)
-  const val_quarter = parseInt(quarter, 10)
-  if (!val_year || val_quarter < QUARTER_MIN || val_quarter > QUARTER_MAX) return {}
-  const firstMonth = (val_quarter - 1) * MONTHS_PER_QUARTER + 1
+function quarterToRange(year, quarter) {
+  const valYear = parseInt(year, 10)
+  const valQuarter = parseInt(quarter, 10)
+  if (!valYear || valQuarter < QUARTER_MIN || valQuarter > QUARTER_MAX) return {}
+  const firstMonth = (valQuarter - 1) * MONTHS_PER_QUARTER + 1
   const lastMonth = firstMonth + 2
   return {
-    date_from: dayjs().year(val_year).month(firstMonth - 1).startOf('month').format(DATE_VALUE_FORMAT),
-    date_to: dayjs().year(val_year).month(lastMonth - 1).endOf('month').format(DATE_VALUE_FORMAT)
+    date_from: dayjs().year(valYear).month(firstMonth - 1).startOf('month').format(DATE_VALUE_FORMAT),
+    date_to: dayjs().year(valYear).month(lastMonth - 1).endOf('month').format(DATE_VALUE_FORMAT)
   }
 }
 
-export function monthToRange(year, month) {
-  const val_year = parseInt(year, 10)
-  const val_month = parseInt(month, 10)
-  if (!val_year || val_month < MONTH_MIN || val_month > MONTH_MAX) return {}
+function monthToRange(year, month) {
+  const valYear = parseInt(year, 10)
+  const valMonth = parseInt(month, 10)
+  if (!valYear || valMonth < MONTH_MIN || valMonth > MONTH_MAX) return {}
   return {
-    date_from: dayjs().year(val_year).month(val_month - 1).startOf('month').format(DATE_VALUE_FORMAT),
-    date_to: dayjs().year(val_year).month(val_month - 1).endOf('month').format(DATE_VALUE_FORMAT)
+    date_from: dayjs().year(valYear).month(valMonth - 1).startOf('month').format(DATE_VALUE_FORMAT),
+    date_to: dayjs().year(valYear).month(valMonth - 1).endOf('month').format(DATE_VALUE_FORMAT)
   }
 }
 
-export function yearToRange(year) {
-  const val_year = parseInt(year, 10)
-  if (!val_year) return {}
+function yearToRange(year) {
+  const valYear = parseInt(year, 10)
+  if (!valYear) return {}
   return {
-    date_from: dayjs().year(val_year).startOf('year').format(DATE_VALUE_FORMAT),
-    date_to: dayjs().year(val_year).endOf('year').format(DATE_VALUE_FORMAT)
+    date_from: dayjs().year(valYear).startOf('year').format(DATE_VALUE_FORMAT),
+    date_to: dayjs().year(valYear).endOf('year').format(DATE_VALUE_FORMAT)
   }
 }
 

@@ -1,10 +1,6 @@
 <template>
   <div class="nir-home">
-    <div class="nir-page-header">
-      <div class="nir-page-titles">
-        <h2 class="nir-crud-title">{{ TEXT_APP_TITLE }}</h2>
-      </div>
-    </div>
+    <PageHeader :title="TEXT_APP_TITLE" />
 
     <div class="nir-dash-grid">
       <el-card v-for="section in TABLE_SECTIONS" :key="section.key" class="nir-dash-section-card" :shadow="UI_CARD_SHADOW">
@@ -68,6 +64,7 @@ import { crudPath, crudCreatePath, reportPath } from '../constants/routes.js'
 import { KV_JOINER } from '../constants/formats.js'
 import { NAV_GROUP_ICONS, getTableIcon, getReportIcon } from '../constants/icons.js'
 import { UI_CARD_SHADOW } from '../constants/ui.js'
+import PageHeader from '../components/PageHeader.vue'
 import {
   TEXT_APP_TITLE,
   TEXT_REPORTS,

@@ -1,8 +1,10 @@
 import { ref } from 'vue'
-import { getReport, exportReport, exportDrillDetails, downloadBlob } from '../api/reports.js'
-import { parseApiError } from '../api/errors.js'
+import { getReport, exportReport, exportDrillDetails } from '../api/reports.js'
+import { downloadBlob } from '../utils/downloadBlob.js'
 import { buildPeriodParams } from '../constants/periods.js'
 import { buildReportFilename, buildDrillDetailsFilename, QUERY_DRILL_KEY, QUERY_DRILL_COL, isEmptyValue } from '../constants/api.js'
+import { usePending } from './usePending.js'
+import { useApiErrorState } from './useApiErrorState.js'
 
 function cleanParams(params) {
   const out = { ...params }
@@ -14,16 +16,13 @@ function cleanParams(params) {
 
 export function useReport(kind) {
   const data = ref(null)
-  const loading = ref(false)
-  const error = ref('')
-  const exporting = ref(false)
+  const { pending: loading, run: runLoading } = usePending()
+  const { error, fieldErrors, setError, clearError } = useApiErrorState()
+  const { pending: exporting, run: runExporting } = usePending()
+  let loadSeq = 0
 
   function isBusy() {
     return loading.value || exporting.value
-  }
-
-  function setError(err) {
-    error.value = parseApiError(err).message
   }
 
   function reportParams(periodState, filters = {}, extra = {}) {
@@ -31,29 +30,31 @@ export function useReport(kind) {
   }
 
   async function load(periodState, filters = {}) {
-    if (isBusy()) return
-    loading.value = true
-    error.value = ''
-    try {
-      data.value = await getReport(kind, reportParams(periodState, filters))
-    } catch (err) {
-      setError(err)
-      data.value = null
-    } finally {
-      loading.value = false
-    }
+    const seq = ++loadSeq
+    await runLoading(async () => {
+      clearError()
+      try {
+        const result = await getReport(kind, reportParams(periodState, filters))
+        if (seq !== loadSeq) return
+        data.value = result
+      } catch (err) {
+        if (seq !== loadSeq) return
+        setError(err)
+        data.value = null
+      }
+    })
   }
 
   async function runExport(task) {
     if (isBusy()) return
-    exporting.value = true
-    try {
-      await task()
-    } catch (err) {
-      setError(err)
-    } finally {
-      exporting.value = false
-    }
+    await runExporting(async () => {
+      clearError()
+      try {
+        await task()
+      } catch (err) {
+        setError(err)
+      }
+    })
   }
 
   async function exportXlsx(periodState, filters = {}, extraParams = {}) {
@@ -72,5 +73,5 @@ export function useReport(kind) {
     })
   }
 
-  return { data, loading, error, exporting, load, exportXlsx, exportDrill }
+  return { data, loading, error, fieldErrors, exporting, load, exportXlsx, exportDrill }
 }

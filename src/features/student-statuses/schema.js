@@ -3,8 +3,8 @@ import { ID_COLUMN, LEARNER_FIELDS, LEARNER_FILTERS, emptyLearner, LOOKUP_ICONTA
 import { FIELD_TYPES } from '../../constants/fieldTypes.js'
 import { LABEL_LEARNER } from '../../constants/labels.js'
 import { REPORT_COLUMN_LABELS } from '../../constants/reports.js'
-import { TEXT_STUDY_YEAR_LABEL, TEXT_STUDY_YEAR_PLACEHOLDER } from '../../constants/texts.js'
-import { COL_DATE_W } from '../../constants/ui.js'
+import { TEXT_STUDY_YEAR_LABEL, TEXT_STUDY_YEAR_PLACEHOLDER, TEXT_MSG_ACADEMIC_YEAR_REQUIRED } from '../../constants/texts.js'
+import { TABLE_STUDENT_FIO_PROP } from '../../constants/tables.js'
 import { requiredBlur, TRIGGER_BLUR, ACADEMIC_YEAR_RE, FORMAT_ACADEMIC_YEAR } from '../../constants/validation.js'
 export const FIELDS = [
   ...LEARNER_FIELDS,
@@ -15,11 +15,11 @@ export const FIELDS = [
 ]
 export const COLUMNS = [
   ID_COLUMN,
-  { prop: 'student_fio', label: LABEL_LEARNER },
-  { prop: 'academic_year', label: TEXT_STUDY_YEAR_LABEL, width: COL_DATE_W },
+  { prop: TABLE_STUDENT_FIO_PROP, label: LABEL_LEARNER },
+  { prop: 'academic_year', label: TEXT_STUDY_YEAR_LABEL },
   { prop: 'order_number', label: REPORT_COLUMN_LABELS.order_number },
-  { prop: 'gifted_db', label: REPORT_COLUMN_LABELS.gifted_db, width: COL_DATE_W },
-  { prop: 'president_fund', label: REPORT_COLUMN_LABELS.president_fund, width: COL_DATE_W }
+  { prop: 'gifted_db', label: REPORT_COLUMN_LABELS.gifted_db },
+  { prop: 'president_fund', label: REPORT_COLUMN_LABELS.president_fund }
 ]
 export const FILTERS = [
   ...LEARNER_FILTERS,
@@ -30,7 +30,7 @@ export const FILTERS = [
 ]
 export const RULES = {
   academic_year: [
-    requiredBlur('Укажите учебный год'),
+    requiredBlur(TEXT_MSG_ACADEMIC_YEAR_REQUIRED),
     { pattern: ACADEMIC_YEAR_RE, message: FORMAT_ACADEMIC_YEAR, trigger: TRIGGER_BLUR }
   ]
 }

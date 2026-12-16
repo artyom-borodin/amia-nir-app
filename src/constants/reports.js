@@ -27,6 +27,14 @@ import {
 } from './labels.js'
 import {
   TEXT_CITY,
+  TEXT_TABLE_PUBLICATIONS,
+  TEXT_TABLE_CONFERENCES,
+  TEXT_TABLE_CONTESTS,
+  TEXT_TABLE_ACTS,
+  TEXT_TABLE_EXHIBITIONS,
+  TEXT_TABLE_GIFTED,
+  TEXT_TABLE_CIRCLE_REPORTS,
+  TEXT_STUDY_YEAR_LABEL,
   TEXT_COUNT,
   TEXT_END_DATE,
   TEXT_FOUNDER,
@@ -53,9 +61,13 @@ import {
   CONTEST_RESULT,
   EXHIBITION_RESULT,
   ACTIVITY_KIND,
-  YES_NO_OPTIONS
+  YES_NO_OPTIONS,
+  DIPLOMA_1_VALUE,
+  DIPLOMA_2_VALUE,
+  DIPLOMA_3_VALUE
 } from './choices.js'
 import { FIELD_TYPES } from './fieldTypes.js'
+import { ENDPOINTS } from './endpoints.js'
 import { DICT_LABEL_FIELD, DICT_FULL_NAME_FIELD, DICT_SUBDIVISION_FIELD } from './ui.js'
 import { DIPLOMA_OPTIONS } from './diploma.js'
 import {
@@ -68,23 +80,26 @@ import {
   REPORT_KIND_CATEGORY,
   REPORT_KIND_STATUS,
   REPORT_KIND_FOUNDER,
-  REPORT_KIND_DYNAMICS
+  REPORT_KIND_DYNAMICS,
+  TABLE_STUDENT_FIO_PROP,
+  TABLE_MEMBERS_COUNT_PROP,
+  getEndpoint
 } from './tables.js'
 
 export const SUMMARY_METRIC_LABELS = {
   students: 'Обучающиеся',
-  conferences: 'Конференции',
-  publications: 'Публикации',
-  contests: 'Конкурсы',
-  diploma_1: 'Диплом 1 степени',
-  diploma_2: 'Диплом 2 степени',
-  diploma_3: 'Диплом 3 степени',
-  acts: 'Акты о внедрении',
-  exhibitions: 'Кафедральные выставки',
+  conferences: TEXT_TABLE_CONFERENCES,
+  publications: TEXT_TABLE_PUBLICATIONS,
+  contests: TEXT_TABLE_CONTESTS,
+  diploma_1: DIPLOMA_1_VALUE,
+  diploma_2: DIPLOMA_2_VALUE,
+  diploma_3: DIPLOMA_3_VALUE,
+  acts: TEXT_TABLE_ACTS,
+  exhibitions: TEXT_TABLE_EXHIBITIONS,
   prize_places: 'Призовые места',
   gifted_db: 'Банк данных одарённой молодёжи',
   president_fund: 'Поощрения специального фонда Президента Республики Беларусь',
-  circle_reports: 'Доклады научного сообщества (кружка)'
+  circle_reports: TEXT_TABLE_CIRCLE_REPORTS
 }
 
 export const REPORT_COLUMN_LABELS = {
@@ -101,7 +116,7 @@ export const REPORT_COLUMN_LABELS = {
   circle: LABEL_CIRCLE,
   name: LABEL_TITLE,
   year: 'Год',
-  academic_year: 'Учебный год',
+  academic_year: TEXT_STUDY_YEAR_LABEL,
   founder: TEXT_FOUNDER,
   conferences: SUMMARY_METRIC_LABELS.conferences,
   publications: SUMMARY_METRIC_LABELS.publications,
@@ -129,17 +144,17 @@ export const REPORT_COLUMN_LABELS = {
   diploma_1: SUMMARY_METRIC_LABELS.diploma_1,
   diploma_2: SUMMARY_METRIC_LABELS.diploma_2,
   diploma_3: SUMMARY_METRIC_LABELS.diploma_3,
-  statuses: 'Одарённая молодёжь',
+  statuses: TEXT_TABLE_GIFTED,
   status_years: 'Годы одарённой молодёжи',
   by_course: LABEL_COURSE,
-  student_fio: LABEL_LEARNER,
+  [TABLE_STUDENT_FIO_PROP]: LABEL_LEARNER,
   learner_category: LABEL_CATEGORY,
   learner_group: LABEL_GROUP,
   learner_subdivision: LABEL_FACULTY,
   subdivision: LABEL_FACULTY,
   supervisor_display: LABEL_SUPERVISOR,
   department_name: LABEL_DEPARTMENT,
-  circle_name: 'Научное сообщество (кружок)',
+  circle_name: LABEL_CIRCLE,
   conference_city: TEXT_CITY,
   conference_level: 'Уровень конференции',
   contest_city: TEXT_CITY,
@@ -173,7 +188,7 @@ export const REPORT_COLUMN_LABELS = {
   date: 'Дата',
   reports_count: LABEL_REPORTS,
   members_fio: LABEL_MEMBERS_FIO,
-  members_count: LABEL_MEMBERS,
+  [TABLE_MEMBERS_COUNT_PROP]: LABEL_MEMBERS,
   output_data: 'Выходные данные',
   has_electronic: 'Электронная версия',
   has_print: 'Печатное издание',
@@ -185,13 +200,10 @@ export function labelFor(key) {
 }
 
 export function mapReportCols(keys = []) {
-  return keys.map((prop) => ({
-    prop,
-    label: labelFor(prop)
-  }))
+  return keys.map((prop) => ({ prop, label: labelFor(prop) }))
 }
 
-export const CORE_WORK_METRICS = Object.freeze([
+const CORE_WORK_METRICS = Object.freeze([
   'conferences',
   'publications',
   'contests',
@@ -199,21 +211,21 @@ export const CORE_WORK_METRICS = Object.freeze([
   'exhibitions'
 ])
 
-export const DYNAMICS_METRIC_KEYS = Object.freeze([...CORE_WORK_METRICS, 'circle_reports'])
+const DYNAMICS_METRIC_KEYS = Object.freeze([...CORE_WORK_METRICS, 'circle_reports'])
 
 export const DYNAMICS_METRICS = Object.freeze(mapReportCols(DYNAMICS_METRIC_KEYS))
 
-export const REPORT_FILTER_ENDPOINTS = {
-  cadet: 'nir-cadet',
-  student: 'nir-student',
-  fpk_student: 'nir-fpk-mag-student',
-  pps: 'nir-employee',
-  department: 'subdivision',
-  subdivision: 'subdivision',
-  circle: 'nir-science-circles',
-  problem_group: 'nir-problem-groups',
-  founder: 'nir-founders',
-  organization: 'nir-implementation-organizations'
+const REPORT_FILTER_ENDPOINTS = {
+  cadet: ENDPOINTS.CADET,
+  student: ENDPOINTS.STUDENT,
+  fpk_student: ENDPOINTS.FPK_STUDENT,
+  pps: ENDPOINTS.EMPLOYEE,
+  department: ENDPOINTS.SUBDIVISION,
+  subdivision: ENDPOINTS.SUBDIVISION,
+  circle: getEndpoint(ENDPOINTS.SCIENCE_CIRCLES),
+  problem_group: getEndpoint(ENDPOINTS.PROBLEM_GROUPS),
+  founder: getEndpoint(ENDPOINTS.FOUNDERS),
+  organization: getEndpoint(ENDPOINTS.IMPLEMENTATION_ORGANIZATIONS)
 }
 
 export const REPORT_HIDDEN_COLUMNS = {
@@ -293,8 +305,6 @@ export const REPORT_STRATEGY_SOME_ARRAY = 'some-array'
 export const REPORT_STRATEGY_KEYS_LENGTH = 'keys-length'
 
 export const REPORT_BY_COURSE_PROP = 'by_course'
-export const TABLE_STUDENT_FIO_PROP = 'student_fio'
-export const TABLE_MEMBERS_COUNT_PROP = 'members_count'
 export const REPORT_DIPLOMA_KEY = 'diploma'
 export const TOTALS_DRILL_KEY = '__totals__'
 export const TECHNICAL_ID_SUFFIX = '_id'
@@ -327,45 +337,44 @@ export const DEDUP_PREFIX_LEARNER = 'learner:'
 export const DEDUP_PREFIX_PPS = 'pps:'
 export const DEDUP_PREFIX_ROW = 'row:'
 
-export const REPORT_EVENT_LEVELS = [...CONF_LEVEL, ...CONTEST_LEVEL]
+const REPORT_EVENT_LEVELS = [...CONF_LEVEL, ...CONTEST_LEVEL]
 
 export const REPORT_FILTER_DEFS = [
-  { key: 'cadet', label: LABEL_CADET, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.cadet, labelField: DICT_FULL_NAME_FIELD },
-  { key: 'student', label: LABEL_STUDENT, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.student, labelField: DICT_FULL_NAME_FIELD },
-  { key: 'fpk_student', label: LABEL_FPK_STUDENT, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.fpk_student, labelField: DICT_FULL_NAME_FIELD },
-  { key: 'pps', label: LABEL_PPS, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.pps, labelField: DICT_FULL_NAME_FIELD },
-  { key: 'department', label: LABEL_DEPARTMENT, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.department, labelField: DICT_SUBDIVISION_FIELD },
-  { key: 'subdivision', label: REPORT_COLUMN_LABELS.faculty, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.subdivision, labelField: DICT_SUBDIVISION_FIELD },
-  { key: 'circle', label: LABEL_CIRCLE, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.circle, labelField: DICT_LABEL_FIELD },
-  { key: 'problem_group', label: LABEL_PROBLEM_GROUP, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.problem_group, labelField: DICT_LABEL_FIELD },
-  { key: 'course', label: LABEL_COURSE, type: FIELD_TYPES.SELECT, options: COURSE },
-  { key: 'level', label: LABEL_EVENT_LEVEL, type: FIELD_TYPES.SELECT, options: REPORT_EVENT_LEVELS },
-  { key: 'founder', label: LABEL_EVENT_FOUNDER, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.founder, labelField: DICT_LABEL_FIELD },
-  { key: 'city', label: TEXT_CITY, type: FIELD_TYPES.TEXT },
-  { key: 'work_type', label: LABEL_WORK_TYPE, type: FIELD_TYPES.SELECT, options: WORK_KIND },
-  { key: 'pub_type', label: LABEL_PUB_TYPE, type: FIELD_TYPES.SELECT, options: PUB_KIND },
-  { key: 'title', label: REPORT_COLUMN_LABELS.title, type: FIELD_TYPES.TEXT },
-  { key: 'has_electronic', label: REPORT_COLUMN_LABELS.has_electronic, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS },
-  { key: 'has_print', label: REPORT_COLUMN_LABELS.has_print, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS },
-  { key: 'result_category', label: REPORT_COLUMN_LABELS.result_category, type: FIELD_TYPES.SELECT, options: CONTEST_RESULT },
-  { key: 'result', label: REPORT_COLUMN_LABELS.result, type: FIELD_TYPES.SELECT, options: EXHIBITION_RESULT },
-  { key: 'activity_type', label: REPORT_COLUMN_LABELS.activity_type, type: FIELD_TYPES.SELECT, options: ACTIVITY_KIND },
-  { key: 'organization', label: LABEL_ORGANIZATION, type: FIELD_TYPES.REF, endpoint: REPORT_FILTER_ENDPOINTS.organization, labelField: DICT_LABEL_FIELD },
-  { key: 'has_certificate', label: LABEL_CERTIFICATE, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS },
-  { key: 'gifted_db', label: REPORT_COLUMN_LABELS.gifted_db, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS },
-  { key: 'president_fund', label: REPORT_COLUMN_LABELS.president_fund, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS }
+  { prop: 'cadet', label: LABEL_CADET, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.cadet, labelField: DICT_FULL_NAME_FIELD },
+  { prop: 'student', label: LABEL_STUDENT, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.student, labelField: DICT_FULL_NAME_FIELD },
+  { prop: 'fpk_student', label: LABEL_FPK_STUDENT, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.fpk_student, labelField: DICT_FULL_NAME_FIELD },
+  { prop: 'pps', label: LABEL_PPS, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.pps, labelField: DICT_FULL_NAME_FIELD },
+  { prop: 'department', label: LABEL_DEPARTMENT, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.department, labelField: DICT_SUBDIVISION_FIELD },
+  { prop: 'subdivision', label: REPORT_COLUMN_LABELS.faculty, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.subdivision, labelField: DICT_SUBDIVISION_FIELD },
+  { prop: 'circle', label: LABEL_CIRCLE, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.circle, labelField: DICT_LABEL_FIELD },
+  { prop: 'problem_group', label: LABEL_PROBLEM_GROUP, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.problem_group, labelField: DICT_LABEL_FIELD },
+  { prop: 'course', label: LABEL_COURSE, type: FIELD_TYPES.SELECT, options: COURSE },
+  { prop: 'level', label: LABEL_EVENT_LEVEL, type: FIELD_TYPES.SELECT, options: REPORT_EVENT_LEVELS },
+  { prop: 'founder', label: LABEL_EVENT_FOUNDER, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.founder, labelField: DICT_LABEL_FIELD },
+  { prop: 'city', label: TEXT_CITY, type: FIELD_TYPES.TEXT },
+  { prop: 'work_type', label: LABEL_WORK_TYPE, type: FIELD_TYPES.SELECT, options: WORK_KIND },
+  { prop: 'pub_type', label: LABEL_PUB_TYPE, type: FIELD_TYPES.SELECT, options: PUB_KIND },
+  { prop: 'title', label: REPORT_COLUMN_LABELS.title, type: FIELD_TYPES.TEXT },
+  { prop: 'has_electronic', label: REPORT_COLUMN_LABELS.has_electronic, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS },
+  { prop: 'has_print', label: REPORT_COLUMN_LABELS.has_print, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS },
+  { prop: 'result_category', label: REPORT_COLUMN_LABELS.result_category, type: FIELD_TYPES.SELECT, options: CONTEST_RESULT },
+  { prop: 'result', label: REPORT_COLUMN_LABELS.result, type: FIELD_TYPES.SELECT, options: EXHIBITION_RESULT },
+  { prop: 'activity_type', label: REPORT_COLUMN_LABELS.activity_type, type: FIELD_TYPES.SELECT, options: ACTIVITY_KIND },
+  { prop: 'organization', label: LABEL_ORGANIZATION, type: FIELD_TYPES.REF, ref: REPORT_FILTER_ENDPOINTS.organization, labelField: DICT_LABEL_FIELD },
+  { prop: 'has_certificate', label: LABEL_CERTIFICATE, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS },
+  { prop: 'gifted_db', label: REPORT_COLUMN_LABELS.gifted_db, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS },
+  { prop: 'president_fund', label: REPORT_COLUMN_LABELS.president_fund, type: FIELD_TYPES.SELECT, options: YES_NO_OPTIONS }
 ]
 
-export const REPORT_DIPLOMA_FILTER_DEF = Object.freeze({
-  key: REPORT_DIPLOMA_KEY,
+const REPORT_DIPLOMA_FILTER_DEF = Object.freeze({
+  prop: REPORT_DIPLOMA_KEY,
   label: LABEL_DIPLOMA,
   type: FIELD_TYPES.SELECT,
   options: DIPLOMA_OPTIONS
 })
 
-export function resolveReportFilterDefs(fields, includeDiploma = false) {
-  const base = fields ? REPORT_FILTER_DEFS.filter((f) => fields.includes(f.key)) : REPORT_FILTER_DEFS
-  if (!includeDiploma) return base
+export function resolveReportFilterDefs(fields) {
+  const base = fields ? REPORT_FILTER_DEFS.filter((f) => fields.includes(f.prop)) : REPORT_FILTER_DEFS
   const showDiploma = !fields || fields.includes(REPORT_DIPLOMA_KEY)
   return showDiploma ? [...base, REPORT_DIPLOMA_FILTER_DEF] : base
 }
@@ -375,7 +384,7 @@ export const EXPORT_TARGET_CRUD = 'crud'
 export const EXPORT_TARGET_DRILL = 'drill'
 
 export const EXPORT_MODE_NONE = 'none'
-export const EXPORT_MODE_SHEETS = 'sheets'
+const EXPORT_MODE_SHEETS = 'sheets'
 export const EXPORT_MODE_INLINE = 'inline'
 export const EXPORT_MODE_BOTH = 'both'
 
@@ -406,7 +415,7 @@ const LEARNER_ACHIEVEMENT_METRICS = [
 ]
 const LEARNER_REPORT_METRICS = [...LEARNER_ACHIEVEMENT_METRICS, 'total']
 
-export const REPORT_DETAIL_METRIC_KEYS = Object.freeze({
+const REPORT_DETAIL_METRIC_KEYS = Object.freeze({
   [REPORT_KIND_SUMMARY]: SUMMARY_METRIC_KEYS,
   [REPORT_KIND_STUDENT]: LEARNER_REPORT_METRICS,
   [REPORT_KIND_PPS]: ['students', 'conferences', 'publications', 'contests', 'problem_groups', 'members'],
@@ -419,7 +428,7 @@ export const REPORT_DETAIL_METRIC_KEYS = Object.freeze({
   [REPORT_KIND_DYNAMICS]: DYNAMICS_METRIC_KEYS
 })
 
-export const REPORT_EXPORT_COLUMN_KEYS = Object.freeze({
+const REPORT_EXPORT_COLUMN_KEYS = Object.freeze({
   [REPORT_KIND_SUMMARY]: SUMMARY_METRIC_KEYS,
   [REPORT_KIND_STUDENT]: [
     'fio',
@@ -467,5 +476,3 @@ export function buildCrudExportColumns(columns = []) {
   }
   return out
 }
-
-export { DIPLOMA_FILTER_ANY, DIPLOMA_FILTER_NONE, DIPLOMA_FILTER_D1, DIPLOMA_FILTER_D2, DIPLOMA_FILTER_D3, DIPLOMA_TRUE, DIPLOMA_FALSE, DIPLOMA_EMPTY, encodeDiploma, isOn, decodeDiploma, DIPLOMA_OPTIONS } from './diploma.js'

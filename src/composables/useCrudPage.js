@@ -2,6 +2,8 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { useCrud } from './useCrud.js'
+import { usePending } from './usePending.js'
+import { useApiErrorState } from './useApiErrorState.js'
 import { useDictionariesStore } from '../stores/dictionaries.js'
 import { getEndpoint } from '../constants/tables.js'
 import {
@@ -11,15 +13,31 @@ import {
 } from '../constants/api.js'
 import { CSV_JOINER } from '../constants/formats.js'
 import { EXPORT_SCOPE_SELECTED } from '../constants/reports.js'
-import { parseApiError } from '../api/errors.js'
 import { shouldAutoCreate } from '../constants/routes.js'
 import { BTN_WARNING, CONFIRM_BOX_CLASS, CONFIRM_DANGER_BTN_CLASS } from '../constants/ui.js'
-import { TEXT_DELETE, TEXT_CONFIRM_TITLE, TEXT_CANCEL, TEXT_CHECK_FORM, TEXT_SAVED, TEXT_CREATED, TEXT_DELETED_COUNT, formatDeleteConfirm, formatBulkDeleteConfirm } from '../constants/texts.js'
+import { TEXT_DELETE, TEXT_CONFIRM_TITLE, TEXT_CANCEL, TEXT_CHECK_FORM, TEXT_SAVED, TEXT_CREATED, TEXT_DELETED_COUNT, TEXT_NOT_DELETED_COUNT, formatDeleteConfirm, formatBulkDeleteConfirm } from '../constants/texts.js'
 import { fillForm, emptyFilters, buildFilterQuery, getRowLabel } from '../features/_shared.js'
 
 export function useCrudPage(key, { filterDefs, emptyFormFn, validateFn = null, normalizeFn = null }) {
-  const { rows, total, loading, exporting, error, fieldErrors, page, pageSize, fetch, remove, removeMany, setQuery, onSortChange, exportXlsx, crud: crudApi } =
-    useCrud(getEndpoint(key))
+  const {
+    rows,
+    total,
+    loading,
+    exporting,
+    error,
+    fieldErrors,
+    page,
+    pageSize,
+    fetch,
+    remove,
+    removeMany,
+    setQuery,
+    onSortChange,
+    onPage,
+    onSize,
+    exportXlsx,
+    crud: crudApi
+  } = useCrud(getEndpoint(key))
   const dicts = useDictionariesStore()
 
   const route = useRoute()
@@ -29,9 +47,14 @@ export function useCrudPage(key, { filterDefs, emptyFormFn, validateFn = null, n
   const drawer = ref(false)
   const editId = ref(null)
   const form = ref(emptyFormFn())
-  const saving = ref(false)
-  const formError = ref('')
-  const formFields = ref({})
+  const { pending: saving, run: runSaving } = usePending()
+  const {
+    error: formError,
+    fieldErrors: formFields,
+    setError: setFormError,
+    setMessage: setFormMessage,
+    clearError: clearFormError
+  } = useApiErrorState()
   const formViewRef = ref(null)
 
   async function onSearch() {
@@ -54,16 +77,14 @@ export function useCrudPage(key, { filterDefs, emptyFormFn, validateFn = null, n
   function onCreate() {
     editId.value = null
     form.value = emptyFormFn()
-    formError.value = ''
-    formFields.value = {}
+    clearFormError()
     drawer.value = true
   }
 
   function onEdit(row) {
     editId.value = row.id
     form.value = fillForm(emptyFormFn(), row)
-    formError.value = ''
-    formFields.value = {}
+    clearFormError()
     drawer.value = true
   }
 
@@ -100,23 +121,15 @@ export function useCrudPage(key, { filterDefs, emptyFormFn, validateFn = null, n
     const ids = selectedIds()
     if (!ids.length) return
     if (!(await confirmDelete(formatBulkDeleteConfirm(ids.length)))) return
-    const { deleted } = await removeMany(ids)
-    selectedRows.value = []
+    const { deleted, failed } = await removeMany(ids)
+    if (!failed) selectedRows.value = []
     dicts.clear()
     if (deleted > 0) {
       ElMessage.success(TEXT_DELETED_COUNT + deleted)
     }
-  }
-
-  function onPage(p) {
-    page.value = p
-    fetch()
-  }
-
-  function onSize(s) {
-    pageSize.value = s
-    page.value = 1
-    fetch()
+    if (failed > 0) {
+      ElMessage.warning(TEXT_NOT_DELETED_COUNT + failed)
+    }
   }
 
   async function validateAll() {
@@ -128,7 +141,7 @@ export function useCrudPage(key, { filterDefs, emptyFormFn, validateFn = null, n
     if (validateFn) {
       const learnerError = validateFn(form.value)
       if (learnerError) {
-        formError.value = learnerError
+        setFormMessage(learnerError)
         ElMessage.warning(TEXT_CHECK_FORM)
         return false
       }
@@ -138,28 +151,24 @@ export function useCrudPage(key, { filterDefs, emptyFormFn, validateFn = null, n
 
   async function onSave() {
     if (!(await validateAll())) return
-    saving.value = true
-    formError.value = ''
-    formFields.value = {}
-    try {
-      const payload = normalizeFn ? normalizeFn(form.value) : form.value
-      if (editId.value) {
-        await crudApi.update(editId.value, payload)
-        ElMessage.success(TEXT_SAVED)
-      } else {
-        await crudApi.create(payload)
-        ElMessage.success(TEXT_CREATED)
+    await runSaving(async () => {
+      clearFormError()
+      try {
+        const payload = normalizeFn ? normalizeFn(form.value) : form.value
+        if (editId.value) {
+          await crudApi.update(editId.value, payload)
+          ElMessage.success(TEXT_SAVED)
+        } else {
+          await crudApi.create(payload)
+          ElMessage.success(TEXT_CREATED)
+        }
+        drawer.value = false
+        dicts.clear()
+        await fetch()
+      } catch (e) {
+        setFormError(e)
       }
-      drawer.value = false
-      dicts.clear()
-      await fetch()
-    } catch (e) {
-      const p = parseApiError(e)
-      formError.value = p.message
-      formFields.value = p.fields
-    } finally {
-      saving.value = false
-    }
+    })
   }
 
   async function onExport(extraParams = {}) {
@@ -213,7 +222,6 @@ export function useCrudPage(key, { filterDefs, emptyFormFn, validateFn = null, n
     onSize,
     onSave,
     onSortChange,
-    onExport,
-    initPage
+    onExport
   }
 }

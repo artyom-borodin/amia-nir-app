@@ -1,11 +1,12 @@
 <template>
   <div class="nir-page">
     <ReportFilterPanel v-model:period="period" v-model:filters="filters" :fields="REPORT_FILTER_FIELDS[KIND]" @update:period="onChange" @search="onLoad" />
-    <ErrorAlert :message="error" />
+    <ErrorAlert :message="error" :fields="fieldErrors" :field-labels="fieldLabels" />
     <ReportActions :kind="KIND" :loading="loading" :exporting="exporting" @load="onLoad" @reset="onReset" @export="onExport" />
-    <el-card v-loading="loading" class="nir-report-card" :shadow="UI_CARD_SHADOW">
+    <el-card v-loading="loading || chartLoading" :element-loading-text="TEXT_LOADING" class="nir-report-card" :shadow="UI_CARD_SHADOW">
       <div v-if="data">
         <div v-if="items.length" ref="chartRef" class="nir-chart"></div>
+        <ErrorAlert v-if="loadError && items.length" :message="TEXT_CHART_LOAD_ERROR" />
         <div v-if="items.length" class="nir-hint nir-hint-top">{{ TEXT_DRILL_HINT }}</div>
         <div class="nir-report-scroll">
           <el-table
@@ -14,7 +15,7 @@
             :data="pagedItems"
             class="nir-report-table"
           >
-            <el-table-column v-for="c in columns" :key="c.prop" :prop="c.prop" :label="c.label" :min-width="TABLE_MIN_WIDTH">
+            <el-table-column v-for="c in columns" :key="c.prop" :prop="c.prop" :label="c.label" :min-width="columnMinWidth(c.prop, c.width)">
               <template #default="scope">
                 <ReportCell
                   :row="scope.row"
@@ -52,9 +53,8 @@ import { REPORT_FILTER_FIELDS, DYNAMICS_METRICS, REPORT_STRATEGY_KEYS_LENGTH } f
 import ReportActions from './ReportActions.vue'
 import ReportTotals from './ReportTotals.vue'
 import { useReportPage } from '../composables/useReportPage.js'
-import { TEXT_DRILL_HINT, TEXT_EMPTY, TEXT_REPORT_IDLE } from '../constants/texts.js'
+import { TEXT_DRILL_HINT, TEXT_EMPTY, TEXT_LOADING, TEXT_REPORT_IDLE, TEXT_CHART_LOAD_ERROR } from '../constants/texts.js'
 import {
-  TABLE_MIN_WIDTH,
   TABLE_ATTRS,
   UI_CARD_SHADOW,
   CHART_COLOR_PALETTE,
@@ -64,6 +64,7 @@ import {
   CHART_AREA_OPACITY,
   CHART_GRID_PAD
 } from '../constants/ui.js'
+import { columnMinWidth } from '../utils/columnWidth.js'
 import { useEcharts } from '../composables/useEcharts.js'
 import { REPORT_KIND_DYNAMICS } from '../constants/tables.js'
 
@@ -74,6 +75,8 @@ const {
   data,
   loading,
   error,
+  fieldErrors,
+  fieldLabels,
   exporting,
   items,
   columns,
@@ -129,5 +132,5 @@ const chartOption = computed(() => ({
   series: DYNAMICS_METRICS.map(buildSeriesItem)
 }))
 
-useEcharts(chartRef, data, items, chartOption)
+const { loadError, chartLoading } = useEcharts(chartRef, data, items, chartOption)
 </script>

@@ -6,18 +6,22 @@ import {
   YEAR_OR_ACADEMIC_YEAR_RE,
   FORMAT_YEAR_OR_ACADEMIC_YEAR
 } from '../../constants/validation.js'
-import { TEXT_CIRCLE_PLACEHOLDER, TEXT_YEAR_OR_STUDY_YEAR_PLACEHOLDER } from '../../constants/texts.js'
+import { TEXT_CIRCLE_PLACEHOLDER, TEXT_YEAR_OR_STUDY_YEAR_PLACEHOLDER, TEXT_MSG_YEAR_REQUIRED, requiredTitleMsg } from '../../constants/texts.js'
 import { LABEL_TITLE } from '../../constants/labels.js'
 import { REPORT_COLUMN_LABELS } from '../../constants/reports.js'
 export const FIELDS = [
   { prop: 'name', label: LABEL_TITLE, type: FIELD_TYPES.TEXT, required: true, placeholder: TEXT_CIRCLE_PLACEHOLDER },
   { prop: 'year', label: REPORT_COLUMN_LABELS.year, type: FIELD_TYPES.TEXT, required: true, placeholder: TEXT_YEAR_OR_STUDY_YEAR_PLACEHOLDER }
 ]
-export const COLUMNS = [ID_COLUMN, { prop: 'name', label: LABEL_TITLE }, { prop: 'year', label: REPORT_COLUMN_LABELS.year }]
+export const COLUMNS = [
+  ID_COLUMN,
+  { prop: 'name', label: LABEL_TITLE },
+  { prop: 'year', label: REPORT_COLUMN_LABELS.year }
+]
 export const RULES = {
-  name: [requiredBlur('Укажите название')],
+  name: [requiredBlur(requiredTitleMsg('научного сообщества'))],
   year: [
-    requiredBlur('Укажите год'),
+    requiredBlur(TEXT_MSG_YEAR_REQUIRED),
     { pattern: YEAR_OR_ACADEMIC_YEAR_RE, message: FORMAT_YEAR_OR_ACADEMIC_YEAR, trigger: TRIGGER_BLUR }
   ]
 }

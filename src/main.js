@@ -7,7 +7,9 @@ import './styles/index.css'
 import App from './App.vue'
 import router from './router/index.js'
 import { useAuthStore } from './stores/auth.js'
-import { APP_LOCALE } from './constants/config.js'
+import { APP_LOCALE, validateEnv } from './constants/config.js'
+
+validateEnv()
 
 const locales = { [APP_LOCALE]: ru }
 

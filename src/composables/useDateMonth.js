@@ -5,9 +5,9 @@ import { DATE_MODE_DATE as MODE_DATE, DATE_MODE_MONTH as MODE_MONTH, MONTH_VALUE
 
 export const DATE_MODE_DATE = MODE_DATE
 export const DATE_MODE_MONTH = MODE_MONTH
-export const MONTH_STR_LEN = MONTH_VALUE_LEN
+const MONTH_STR_LEN = MONTH_VALUE_LEN
 
-export function detectDateMode(value) {
+function detectDateMode(value) {
   if (value === '' || value === null || value === undefined) {
     return DATE_MODE_MONTH
   }
@@ -16,7 +16,7 @@ export function detectDateMode(value) {
     return DATE_MODE_MONTH
   }
   if (DATE_RE.test(s)) {
-    if (s.slice(8, 10) === '01') {
+    if (s.endsWith(DAY_SUFFIX)) {
       return DATE_MODE_MONTH
     }
     return DATE_MODE_DATE

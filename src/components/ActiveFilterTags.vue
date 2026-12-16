@@ -5,7 +5,7 @@
       v-for="item in items"
       :key="item.key"
       v-bind="ENTITY_POPOVER_ATTRS"
-      :disabled="!item.card"
+      :disabled="!item.interactive"
     >
       <template #reference>
         <el-tag
@@ -14,21 +14,21 @@
           :effect="TAG_EFFECT_LIGHT"
           closable
           class="nir-filter-chip"
-          :class="{ 'is-interactive': Boolean(item.card) }"
+          :class="{ 'is-interactive': item.interactive }"
           @close="$emit(EMIT_REMOVE, item.key)"
         >
           <span class="nir-filter-chip-key">{{ item.label }}:</span>
           <span class="nir-filter-chip-val">{{ item.valueText }}</span>
         </el-tag>
       </template>
-      <EntityCard v-if="item.card" :card="item.card" />
+      <LoadingState v-if="item.cardPending" />
+      <EntityCard v-else-if="item.card" :card="item.card" />
     </el-popover>
     <el-button
       v-if="items.length > 1"
       link
       :type="BTN_PRIMARY"
       :size="UI_SIZE_SMALL"
-      class="nir-filter-clear-btn"
       @click="$emit(EMIT_CLEAR)"
     >
       {{ TEXT_RESET }}
@@ -48,7 +48,9 @@ import { EMIT_REMOVE, EMIT_CLEAR } from '../constants/events.js'
 import { TEXT_ACTIVE_FILTERS, TEXT_RESET } from '../constants/texts.js'
 import { buildActiveFilterItems } from '../features/_shared.js'
 import { useDictionariesStore } from '../stores/dictionaries.js'
+import { useActiveFilterCards } from '../composables/useActiveFilterCards.js'
 import EntityCard from './EntityCard.vue'
+import LoadingState from './LoadingState.vue'
 
 const props = defineProps({
   filters: { type: Object, default: () => ({}) },
@@ -59,4 +61,6 @@ defineEmits([EMIT_REMOVE, EMIT_CLEAR])
 
 const store = useDictionariesStore()
 const items = computed(() => buildActiveFilterItems(props.filters, props.filterDefs, store))
+
+useActiveFilterCards(props)
 </script>

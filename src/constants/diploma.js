@@ -1,11 +1,13 @@
-export const DIPLOMA_FILTER_ANY = 'any'
-export const DIPLOMA_FILTER_NONE = 'none'
-export const DIPLOMA_FILTER_D1 = '1'
-export const DIPLOMA_FILTER_D2 = '2'
-export const DIPLOMA_FILTER_D3 = '3'
+import { DIPLOMA_1_VALUE, DIPLOMA_2_VALUE, DIPLOMA_3_VALUE } from './choices.js'
+
+const DIPLOMA_FILTER_ANY = 'any'
+const DIPLOMA_FILTER_NONE = 'none'
+const DIPLOMA_FILTER_D1 = '1'
+const DIPLOMA_FILTER_D2 = '2'
+const DIPLOMA_FILTER_D3 = '3'
 export const DIPLOMA_TRUE = 'true'
 export const DIPLOMA_FALSE = 'false'
-export const DIPLOMA_EMPTY = ''
+const DIPLOMA_EMPTY = ''
 
 export function encodeDiploma(v) {
   return {
@@ -16,7 +18,7 @@ export function encodeDiploma(v) {
   }
 }
 
-export function isOn(v) {
+function isOn(v) {
   return v === true || v === DIPLOMA_TRUE
 }
 
@@ -31,8 +33,8 @@ export function decodeDiploma(model) {
 
 export const DIPLOMA_OPTIONS = [
   { value: DIPLOMA_FILTER_ANY, label: 'С дипломом (любой)' },
-  { value: DIPLOMA_FILTER_D1, label: 'Диплом 1 степени' },
-  { value: DIPLOMA_FILTER_D2, label: 'Диплом 2 степени' },
-  { value: DIPLOMA_FILTER_D3, label: 'Диплом 3 степени' },
+  { value: DIPLOMA_FILTER_D1, label: DIPLOMA_1_VALUE },
+  { value: DIPLOMA_FILTER_D2, label: DIPLOMA_2_VALUE },
+  { value: DIPLOMA_FILTER_D3, label: DIPLOMA_3_VALUE },
   { value: DIPLOMA_FILTER_NONE, label: 'Без диплома' }
 ]

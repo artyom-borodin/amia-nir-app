@@ -3,16 +3,15 @@ import { ENDPOINTS } from '../../constants/endpoints.js'
 import { FIELD_TYPES } from '../../constants/fieldTypes.js'
 import { LABEL_COURSE, LABEL_LEARNER, LABEL_SUPERVISOR, LABEL_WORK_TYPE, LABEL_PROBLEM_GROUP, LABEL_CERTIFICATE, LABEL_CONFERENCE } from '../../constants/labels.js'
 import { REPORT_COLUMN_LABELS } from '../../constants/reports.js'
-import { crudCreatePath } from '../../constants/routes.js'
-import { TEXT_ADD_CONFERENCE, TEXT_START_DATE, TEXT_END_DATE, TEXT_MSG_COURSE_REQUIRED, TEXT_MSG_SUPERVISOR_REQUIRED } from '../../constants/texts.js'
-import { COL_COURSE_W, COL_DATE_W } from '../../constants/ui.js'
+import { TABLE_STUDENT_FIO_PROP, TABLE_COURSE_PROP } from '../../constants/tables.js'
+import { TEXT_ADD_CONFERENCE, TEXT_START_DATE, TEXT_END_DATE, TEXT_MSG_COURSE_REQUIRED, TEXT_MSG_SUPERVISOR_REQUIRED, TEXT_MSG_CONFERENCE_REQUIRED, TEXT_MSG_REPORT_TITLE_REQUIRED, TEXT_MSG_WORK_TYPE_REQUIRED } from '../../constants/texts.js'
 import { requiredBlur, requiredChange } from '../../constants/validation.js'
-import { ID_COLUMN, LEARNER_FIELDS, LEARNER_FILTERS, PARTICIPANT_FIELDS, PARTICIPANT_FILTERS, emptyLearner, LOOKUP_ICONTAINS, eventDateRangeFilters } from '../_shared.js'
+import { ID_COLUMN, LEARNER_FIELDS, LEARNER_FILTERS, PARTICIPANT_FIELDS, PARTICIPANT_FILTERS, emptyLearner, LOOKUP_ICONTAINS, eventDateRangeFilters, makeAddRef } from '../_shared.js'
 export const FIELDS = [
   ...LEARNER_FIELDS,
   PARTICIPANT_FIELDS.course,
   PARTICIPANT_FIELDS.supervisor,
-  { prop: 'conference', label: LABEL_CONFERENCE, type: FIELD_TYPES.REF, required: true, ref: ENDPOINTS.CONFERENCE_INFOS, addRoute: crudCreatePath(ENDPOINTS.CONFERENCE_INFOS), addLabel: TEXT_ADD_CONFERENCE },
+  { prop: 'conference', label: LABEL_CONFERENCE, type: FIELD_TYPES.REF, required: true, ...makeAddRef(ENDPOINTS.CONFERENCE_INFOS, TEXT_ADD_CONFERENCE) },
   { prop: 'report_title', label: REPORT_COLUMN_LABELS.report_title, type: FIELD_TYPES.TEXT, required: true },
   { prop: 'work_type', label: LABEL_WORK_TYPE, type: FIELD_TYPES.SELECT, required: true, options: WORK_KIND },
   { prop: 'diploma_1', label: REPORT_COLUMN_LABELS.diploma_1, type: FIELD_TYPES.BOOL, required: false },
@@ -23,18 +22,18 @@ export const FIELDS = [
 ]
 export const COLUMNS = [
   ID_COLUMN,
-  { prop: 'student_fio', label: LABEL_LEARNER },
-  { prop: 'get_course', label: LABEL_COURSE, width: COL_COURSE_W },
+  { prop: TABLE_STUDENT_FIO_PROP, label: LABEL_LEARNER },
+  { prop: TABLE_COURSE_PROP, label: LABEL_COURSE },
   { prop: 'supervisor_display', label: LABEL_SUPERVISOR },
   { prop: 'conference_title', label: REPORT_COLUMN_LABELS.conference_title },
-  { prop: 'conference_start_date', label: TEXT_START_DATE, width: COL_DATE_W },
-  { prop: 'conference_end_date', label: TEXT_END_DATE, width: COL_DATE_W },
+  { prop: 'conference_start_date', label: TEXT_START_DATE },
+  { prop: 'conference_end_date', label: TEXT_END_DATE },
   { prop: 'report_title', label: REPORT_COLUMN_LABELS.report_title },
-  { prop: 'get_work_type', label: LABEL_WORK_TYPE, width: COL_DATE_W },
-  { prop: 'diploma_1', label: REPORT_COLUMN_LABELS.diploma_1, width: COL_DATE_W },
-  { prop: 'diploma_2', label: REPORT_COLUMN_LABELS.diploma_2, width: COL_DATE_W },
-  { prop: 'diploma_3', label: REPORT_COLUMN_LABELS.diploma_3, width: COL_DATE_W },
-  { prop: 'has_certificate', label: LABEL_CERTIFICATE, width: COL_DATE_W },
+  { prop: 'get_work_type', label: LABEL_WORK_TYPE },
+  { prop: 'diploma_1', label: REPORT_COLUMN_LABELS.diploma_1 },
+  { prop: 'diploma_2', label: REPORT_COLUMN_LABELS.diploma_2 },
+  { prop: 'diploma_3', label: REPORT_COLUMN_LABELS.diploma_3 },
+  { prop: 'has_certificate', label: LABEL_CERTIFICATE },
   { prop: 'problem_group_name', label: LABEL_PROBLEM_GROUP }
 ]
 export const FILTERS = [
@@ -54,9 +53,9 @@ export const FILTERS = [
 export const RULES = {
   course: [requiredChange(TEXT_MSG_COURSE_REQUIRED)],
   supervisor: [requiredChange(TEXT_MSG_SUPERVISOR_REQUIRED)],
-  conference: [requiredChange('Выберите конференцию')],
-  report_title: [requiredBlur('Укажите тему доклада')],
-  work_type: [requiredChange('Выберите вид работы')]
+  conference: [requiredChange(TEXT_MSG_CONFERENCE_REQUIRED)],
+  report_title: [requiredBlur(TEXT_MSG_REPORT_TITLE_REQUIRED)],
+  work_type: [requiredChange(TEXT_MSG_WORK_TYPE_REQUIRED)]
 }
 export function emptyForm() {
   return {

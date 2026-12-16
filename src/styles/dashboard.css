@@ -33,7 +33,7 @@
 
 .nir-dash-section-card .el-card__header {
   padding: var(--nir-card-pad-y) var(--nir-card-pad-x);
-  background: var(--nir-table-head-gradient);
+  background: var(--nir-color-table-head-bg);
   border-bottom: var(--nir-border-w) solid var(--nir-color-border);
 }
 
@@ -67,7 +67,6 @@
 }
 
 .nir-section-icon {
-  background: var(--nir-section-icon-bg);
   color: var(--el-color-primary);
 }
 

@@ -3,11 +3,11 @@ import { obtainTokens } from '../api/auth.js'
 import { getAccess, clearTokens } from '../api/tokens.js'
 import { STORAGE_USERNAME_KEY } from '../constants/api.js'
 import { STORE_AUTH } from '../constants/stores.js'
-import { getUsername, setUsername, clearUsername } from '../utils/storage.js'
+import { readStorage, writeStorage, removeStorage } from '../utils/storage.js'
 
 function initialAuthState() {
   return {
-    username: getUsername(STORAGE_USERNAME_KEY),
+    username: readStorage(STORAGE_USERNAME_KEY),
     token: getAccess()
   }
 }
@@ -22,14 +22,14 @@ export const useAuthStore = defineStore(STORE_AUTH, {
       const data = await obtainTokens(username, password)
       this.username = username
       this.token = getAccess()
-      setUsername(STORAGE_USERNAME_KEY, username)
+      writeStorage(STORAGE_USERNAME_KEY, username)
       return data
     },
     logout() {
       clearTokens()
       this.username = ''
       this.token = ''
-      clearUsername(STORAGE_USERNAME_KEY)
+      removeStorage(STORAGE_USERNAME_KEY)
     },
     init() {
       Object.assign(this, initialAuthState())

@@ -1,3 +1,27 @@
+:is(.nir-app-loading, .nir-route-error) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nir-app-loading {
+  height: var(--nir-app-h-fallback);
+  height: var(--nir-app-h);
+  background-color: var(--nir-color-app-bg);
+}
+
+.nir-app-loading .nir-loading-icon {
+  font-size: var(--nir-empty-icon-size);
+}
+
+.nir-route-error {
+  flex-direction: column;
+  gap: var(--nir-gap-xs);
+  height: 100%;
+  min-height: var(--nir-route-error-min-h);
+  padding: var(--nir-card-pad-y) var(--nir-card-pad-x);
+}
+
 .nir-layout {
   height: var(--nir-app-h-fallback);
   height: var(--nir-app-h);
@@ -13,7 +37,6 @@
   box-sizing: border-box;
   position: relative;
   background-color: var(--nir-color-sidebar-bg);
-  background-image: var(--nir-sidebar-gradient);
   color: var(--nir-color-sidebar-text);
   border-right: var(--nir-border-w) solid var(--nir-color-sidebar-border);
   box-shadow: var(--nir-shadow-sidebar);

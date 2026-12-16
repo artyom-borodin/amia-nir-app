@@ -15,14 +15,14 @@
 </template>
 
 <script setup>
-import { PAGE_SIZES, PAGER_COUNT, PAGINATION_LAYOUT } from '../constants/ui.js'
+import { PAGE_SIZES, PAGER_COUNT, PAGINATION_LAYOUT, REPORT_FOOTER_CLASS } from '../constants/ui.js'
 import { EMIT_PAGE_CHANGE, EMIT_SIZE_CHANGE } from '../constants/events.js'
 
 defineProps({
   page: { type: Number, required: true },
   pageSize: { type: Number, required: true },
   total: { type: Number, required: true },
-  footerClass: { type: String, default: 'nir-report-footer' }
+  footerClass: { type: String, default: REPORT_FOOTER_CLASS }
 })
 
 defineEmits([EMIT_PAGE_CHANGE, EMIT_SIZE_CHANGE])

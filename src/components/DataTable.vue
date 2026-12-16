@@ -6,14 +6,14 @@
         :data="rows"
         :row-key="TABLE_ID_PROP"
         v-loading="loading"
+        :element-loading-text="TEXT_LOADING"
         :empty-text="TEXT_EMPTY"
-        header-cell-class-name="nir-th"
+        :header-cell-class-name="TABLE_HEADER_CELL_CLASS"
         class="nir-table"
         @sort-change="$emit(EMIT_SORT_CHANGE, $event)"
         @selection-change="$emit(EMIT_SELECTION_CHANGE, $event)"
       >
         <el-table-column
-          v-if="showActions"
           type="selection"
           :width="TABLE_SELECTION_WIDTH"
           align="center"
@@ -33,7 +33,6 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="showActions"
           :label="TEXT_ACTIONS"
           :min-width="TABLE_ACTIONS_WIDTH"
           :width="TABLE_ACTIONS_WIDTH"
@@ -49,7 +48,7 @@
         </el-table-column>
       </el-table>
     </div>
-    <NirPagination :page="page" :page-size="pageSize" :total="total" footer-class="nir-table-footer" @page-change="$emit(EMIT_PAGE_CHANGE, $event)" @size-change="$emit(EMIT_SIZE_CHANGE, $event)" />
+    <NirPagination :page="page" :page-size="pageSize" :total="total" :footer-class="TABLE_FOOTER_CLASS" @page-change="$emit(EMIT_PAGE_CHANGE, $event)" @size-change="$emit(EMIT_SIZE_CHANGE, $event)" />
   </el-card>
 </template>
 
@@ -60,8 +59,6 @@ import {
   UI_PAGE_SIZE,
   TABLE_ID_WIDTH,
   TABLE_SELECTION_WIDTH,
-  TABLE_MIN_WIDTH,
-  TABLE_DEFAULT_MIN_WIDTH,
   TABLE_ACTIONS_WIDTH,
   UI_CARD_SHADOW,
   UI_SIZE_SMALL,
@@ -71,9 +68,12 @@ import {
   TABLE_FIXED_RIGHT,
   TABLE_ID_PROP,
   TABLE_ATTRS,
-  WINDOW_RESIZE_EVT
+  WINDOW_RESIZE_EVT,
+  TABLE_HEADER_CELL_CLASS,
+  TABLE_FOOTER_CLASS
 } from '../constants/ui.js'
-import { TEXT_EMPTY, TEXT_ACTIONS, TEXT_EDIT, TEXT_DELETE } from '../constants/texts.js'
+import { columnMinWidth } from '../utils/columnWidth.js'
+import { TEXT_EMPTY, TEXT_ACTIONS, TEXT_EDIT, TEXT_DELETE, TEXT_LOADING } from '../constants/texts.js'
 import {
   EMIT_EDIT,
   EMIT_REMOVE,
@@ -92,8 +92,7 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   total: { type: Number, default: 0 },
   page: { type: Number, default: 1 },
-  pageSize: { type: Number, default: UI_PAGE_SIZE },
-  showActions: { type: Boolean, default: true }
+  pageSize: { type: Number, default: UI_PAGE_SIZE }
 })
 
 defineEmits([
@@ -118,12 +117,7 @@ onBeforeUnmount(() => window.removeEventListener(WINDOW_RESIZE_EVT, onWindowResi
 const normalizedColumns = computed(() =>
   (props.columns || []).map((c) => {
     if (c.prop === TABLE_ID_PROP) return { ...c, width: TABLE_ID_WIDTH, minWidth: TABLE_ID_WIDTH, fixed: false }
-    const raw = Number(c.width)
-    if (Number.isFinite(raw) && raw > 0) {
-      const min = Math.max(raw, TABLE_MIN_WIDTH)
-      return { ...c, width: undefined, minWidth: min }
-    }
-    return { ...c, width: undefined, minWidth: TABLE_DEFAULT_MIN_WIDTH }
+    return { ...c, width: undefined, minWidth: columnMinWidth(c.prop, c.width) }
   })
 )
 </script>

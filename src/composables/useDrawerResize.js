@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
-import { DRAWER_MIN_WIDTH, DRAWER_MAX_WIDTH_RATIO, POINTER_MOVE_EVT, POINTER_UP_EVT } from '../constants/ui.js'
+import { DRAWER_MIN_WIDTH, DRAWER_MAX_WIDTH_RATIO } from '../constants/ui.js'
 import { getWidthValue, writeStorage, removeStorage } from '../utils/storage.js'
+import { usePointerDrag } from './usePointerDrag.js'
 
 export function useDrawerResize(storageKey) {
   const customW = ref(getWidthValue(storageKey, DRAWER_MIN_WIDTH))
@@ -14,23 +15,22 @@ export function useDrawerResize(storageKey) {
     return Math.min(Math.max(DRAWER_MIN_WIDTH, Math.round(v)), max)
   }
 
+  const { startDrag } = usePointerDrag()
+
   function onResizeStart(e) {
-    e.preventDefault()
     const drawerEl = e.currentTarget.closest('.el-drawer')
     const startX = e.clientX
     const startW = drawerEl ? drawerEl.getBoundingClientRect().width : customW.value
     dragResizer.value = true
-    const onMove = (ev) => {
-      customW.value = clampWidth(startW - (ev.clientX - startX))
-    }
-    const onUp = () => {
-      dragResizer.value = false
-      window.removeEventListener(POINTER_MOVE_EVT, onMove)
-      window.removeEventListener(POINTER_UP_EVT, onUp)
-      writeStorage(storageKey, String(customW.value))
-    }
-    window.addEventListener(POINTER_MOVE_EVT, onMove)
-    window.addEventListener(POINTER_UP_EVT, onUp)
+    startDrag(e, {
+      onMoveApply: (clientX) => {
+        customW.value = clampWidth(startW - (clientX - startX))
+      },
+      onUp: () => {
+        dragResizer.value = false
+        writeStorage(storageKey, String(customW.value))
+      }
+    })
   }
 
   function onResizeReset() {

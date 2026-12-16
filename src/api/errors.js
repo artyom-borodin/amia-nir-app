@@ -8,6 +8,7 @@ import {
   formatStatusError,
   toStringArray
 } from '../constants/api.js'
+import { SEMICOLON_JOINER } from '../constants/formats.js'
 
 export function parseApiError(err) {
   if (!err) return { message: API_ERROR_UNKNOWN, fields: {} }
@@ -26,7 +27,7 @@ export function parseApiError(err) {
       }
     }
     return {
-      message: general.length ? general.join('; ') : API_ERROR_BAD_REQUEST,
+      message: general.length ? general.join(SEMICOLON_JOINER) : API_ERROR_BAD_REQUEST,
       fields
     }
   }

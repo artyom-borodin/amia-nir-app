@@ -1,40 +1,17 @@
 import { defineStore } from 'pinia'
 import { defaultPeriod } from '../constants/periods.js'
+import { REPORT_FILTER_DEFS } from '../constants/reports.js'
+import { encodeDiploma } from '../constants/diploma.js'
+import { QUERY_SEARCH } from '../constants/api.js'
 
 import { STORE_REPORT_FILTERS } from '../constants/stores.js'
 
-export const EMPTY_FILTER_VALUE = ''
+const EMPTY_FILTER_VALUE = ''
 
-export const FILTER_FIELD_NAMES = [
-  'cadet',
-  'student',
-  'fpk_student',
-  'pps',
-  'department',
-  'subdivision',
-  'circle',
-  'problem_group',
-  'course',
-  'level',
-  'founder',
-  'city',
-  'work_type',
-  'pub_type',
-  'title',
-  'has_electronic',
-  'has_print',
-  'result_category',
-  'result',
-  'activity_type',
-  'organization',
-  'diploma_any',
-  'diploma_1',
-  'diploma_2',
-  'diploma_3',
-  'has_certificate',
-  'gifted_db',
-  'president_fund',
-  'search'
+const FILTER_FIELD_NAMES = [
+  ...REPORT_FILTER_DEFS.map((f) => f.prop),
+  ...Object.keys(encodeDiploma('')),
+  QUERY_SEARCH
 ]
 
 export function defaultFilters() {

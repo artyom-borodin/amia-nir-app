@@ -1,6 +1,20 @@
 import { ENDPOINTS, TABLE_KEYS } from './endpoints.js'
 import { PERSON_SEARCH_ORDERING } from './api.js'
-import { TEXT_RESULTS_GROUP, TEXT_DICTS_GROUP, TEXT_TABLE_FALLBACK } from './texts.js'
+import {
+  TEXT_RESULTS_GROUP,
+  TEXT_DICTS_GROUP,
+  TEXT_TABLE_FALLBACK,
+  TEXT_TABLE_PUBLICATIONS,
+  TEXT_TABLE_CONFERENCES,
+  TEXT_TABLE_CONTESTS,
+  TEXT_TABLE_ACTS,
+  TEXT_TABLE_EXHIBITIONS,
+  TEXT_TABLE_GIFTED,
+  TEXT_TABLE_CIRCLE_REPORTS,
+  TEXT_TABLE_SCIENCE_CIRCLES,
+  TEXT_TABLE_PROBLEM_GROUPS,
+  TEXT_TABLE_FOUNDERS
+} from './texts.js'
 
 export const REPORT_KIND_SUMMARY = 'summary'
 export const REPORT_KIND_STUDENT = 'by-student'
@@ -17,35 +31,39 @@ export const TABLE_GROUP_RESULTS = 'results'
 export const TABLE_GROUP_DICTS = 'dicts'
 export const MENU_GROUP_REPORTS = 'reports'
 
-export const TABLE_GROUP_TITLES = Object.freeze({
+export const TABLE_STUDENT_FIO_PROP = 'student_fio'
+export const TABLE_MEMBERS_COUNT_PROP = 'members_count'
+export const TABLE_COURSE_PROP = 'get_course'
+
+const TABLE_GROUP_TITLES = Object.freeze({
   [TABLE_GROUP_RESULTS]: TEXT_RESULTS_GROUP,
   [TABLE_GROUP_DICTS]: TEXT_DICTS_GROUP
 })
 
-export const TABLES = [
-  { key: TABLE_KEYS.PUBLICATIONS, title: 'Публикации', endpoint: 'nir-publications', group: TABLE_GROUP_RESULTS },
-  { key: TABLE_KEYS.CONFERENCE_PARTS, title: 'Конференции', endpoint: 'nir-conference-participations', group: TABLE_GROUP_RESULTS },
-  { key: TABLE_KEYS.CONTEST_PARTS, title: 'Конкурсы', endpoint: 'nir-contest-participations', group: TABLE_GROUP_RESULTS },
-  { key: TABLE_KEYS.IMPL_ACTS, title: 'Акты о внедрении', endpoint: 'nir-implementation-acts', group: TABLE_GROUP_RESULTS },
-  { key: TABLE_KEYS.EXHIBITIONS, title: 'Кафедральные выставки', endpoint: 'nir-department-exhibitions', group: TABLE_GROUP_RESULTS },
-  { key: TABLE_KEYS.STATUSES, title: 'Одарённая молодёжь', endpoint: 'nir-student-statuses', group: TABLE_GROUP_RESULTS },
-  { key: TABLE_KEYS.CIRCLE_REPORTS, title: 'Доклады научного сообщества (кружка)', endpoint: 'nir-circle-reports', group: TABLE_GROUP_RESULTS },
-  { key: TABLE_KEYS.SCIENCE_CIRCLES, title: 'Научные сообщества (кружки)', endpoint: 'nir-science-circles', group: TABLE_GROUP_DICTS },
-  { key: TABLE_KEYS.PROBLEM_GROUPS, title: 'Проблемные группы (секции)', endpoint: 'nir-problem-groups', group: TABLE_GROUP_DICTS },
-  { key: TABLE_KEYS.CONFERENCE_INFOS, title: 'Конференции (справочник)', endpoint: 'nir-conference-infos', group: TABLE_GROUP_DICTS },
-  { key: TABLE_KEYS.CONTEST_INFOS, title: 'Конкурсы (справочник)', endpoint: 'nir-contest-infos', group: TABLE_GROUP_DICTS },
-  { key: TABLE_KEYS.FOUNDERS, title: 'Учредители конкурсов и конференций', endpoint: 'nir-founders', group: TABLE_GROUP_DICTS },
-  { key: TABLE_KEYS.IMPLEMENTATION_ORGANIZATIONS, title: 'Организации, внедрившие разработку', endpoint: 'nir-implementation-organizations', group: TABLE_GROUP_DICTS }
+const TABLES = [
+  { key: TABLE_KEYS.PUBLICATIONS, title: TEXT_TABLE_PUBLICATIONS, endpoint: 'nir-' + TABLE_KEYS.PUBLICATIONS, group: TABLE_GROUP_RESULTS },
+  { key: TABLE_KEYS.CONFERENCE_PARTS, title: TEXT_TABLE_CONFERENCES, endpoint: 'nir-' + TABLE_KEYS.CONFERENCE_PARTS, group: TABLE_GROUP_RESULTS },
+  { key: TABLE_KEYS.CONTEST_PARTS, title: TEXT_TABLE_CONTESTS, endpoint: 'nir-' + TABLE_KEYS.CONTEST_PARTS, group: TABLE_GROUP_RESULTS },
+  { key: TABLE_KEYS.IMPL_ACTS, title: TEXT_TABLE_ACTS, endpoint: 'nir-' + TABLE_KEYS.IMPL_ACTS, group: TABLE_GROUP_RESULTS },
+  { key: TABLE_KEYS.EXHIBITIONS, title: TEXT_TABLE_EXHIBITIONS, endpoint: 'nir-' + TABLE_KEYS.EXHIBITIONS, group: TABLE_GROUP_RESULTS },
+  { key: TABLE_KEYS.STATUSES, title: TEXT_TABLE_GIFTED, endpoint: 'nir-' + TABLE_KEYS.STATUSES, group: TABLE_GROUP_RESULTS },
+  { key: TABLE_KEYS.CIRCLE_REPORTS, title: TEXT_TABLE_CIRCLE_REPORTS, endpoint: 'nir-' + TABLE_KEYS.CIRCLE_REPORTS, group: TABLE_GROUP_RESULTS },
+  { key: TABLE_KEYS.SCIENCE_CIRCLES, title: TEXT_TABLE_SCIENCE_CIRCLES, endpoint: 'nir-' + TABLE_KEYS.SCIENCE_CIRCLES, group: TABLE_GROUP_DICTS },
+  { key: TABLE_KEYS.PROBLEM_GROUPS, title: TEXT_TABLE_PROBLEM_GROUPS, endpoint: 'nir-' + TABLE_KEYS.PROBLEM_GROUPS, group: TABLE_GROUP_DICTS },
+  { key: TABLE_KEYS.CONFERENCE_INFOS, title: 'Конференции (справочник)', endpoint: 'nir-' + TABLE_KEYS.CONFERENCE_INFOS, group: TABLE_GROUP_DICTS },
+  { key: TABLE_KEYS.CONTEST_INFOS, title: 'Конкурсы (справочник)', endpoint: 'nir-' + TABLE_KEYS.CONTEST_INFOS, group: TABLE_GROUP_DICTS },
+  { key: TABLE_KEYS.FOUNDERS, title: TEXT_TABLE_FOUNDERS, endpoint: 'nir-' + TABLE_KEYS.FOUNDERS, group: TABLE_GROUP_DICTS },
+  { key: TABLE_KEYS.IMPLEMENTATION_ORGANIZATIONS, title: 'Организации, внедрившие разработку', endpoint: 'nir-' + TABLE_KEYS.IMPLEMENTATION_ORGANIZATIONS, group: TABLE_GROUP_DICTS }
 ]
 
-export const RESULT_TABLES = TABLES.filter((t) => t.group === TABLE_GROUP_RESULTS)
-export const DICT_TABLES = TABLES.filter((t) => t.group === TABLE_GROUP_DICTS)
+const RESULT_TABLES = TABLES.filter((t) => t.group === TABLE_GROUP_RESULTS)
+const DICT_TABLES = TABLES.filter((t) => t.group === TABLE_GROUP_DICTS)
 export const TABLE_SECTIONS = [
   { key: TABLE_GROUP_RESULTS, title: TEXT_RESULTS_GROUP, tables: RESULT_TABLES },
   { key: TABLE_GROUP_DICTS, title: TEXT_DICTS_GROUP, tables: DICT_TABLES }
 ]
 
-export const TABLE_MAP = Object.fromEntries(TABLES.map((t) => [t.key, t]))
+const TABLE_MAP = Object.fromEntries(TABLES.map((t) => [t.key, t]))
 
 export const REPORT_KINDS = [
   { value: REPORT_KIND_SUMMARY, label: 'Общий сводный отчёт' },
@@ -79,7 +97,7 @@ export function getEndpoint(key) {
   return t ? t.endpoint : key
 }
 
-export const SERVER_SEARCH_ENDPOINTS = Object.freeze([
+const SERVER_SEARCH_ENDPOINTS = Object.freeze([
   ENDPOINTS.CADET,
   ENDPOINTS.STUDENT,
   ENDPOINTS.FPK_STUDENT,

@@ -1,7 +1,8 @@
 import { ref, watch } from 'vue'
 import { STORAGE_SIDEBAR_WIDTH_KEY, STORAGE_SIDEBAR_COLLAPSED_KEY } from '../constants/api.js'
-import { SIDEBAR_MIN_WIDTH, SIDEBAR_WIDTH_VAR, POINTER_MOVE_EVT, POINTER_UP_EVT } from '../constants/ui.js'
+import { SIDEBAR_MIN_WIDTH, SIDEBAR_WIDTH_VAR } from '../constants/ui.js'
 import { getCollapsedFlag, setCollapsedFlag, getWidthValue, writeStorage, removeStorage } from '../utils/storage.js'
+import { usePointerDrag } from './usePointerDrag.js'
 
 export function useSidebarResize() {
   const collapsed = ref(getCollapsedFlag(STORAGE_SIDEBAR_COLLAPSED_KEY))
@@ -31,23 +32,22 @@ export function useSidebarResize() {
     setCollapsed(false)
   }
 
+  const { startDrag } = usePointerDrag()
+
   function onResizeStart(e) {
-    e.preventDefault()
     const asideEl = e.currentTarget.parentElement
     const startX = e.clientX
     const startW = asideEl ? asideEl.getBoundingClientRect().width : SIDEBAR_MIN_WIDTH
     dragResizer.value = true
-    const onMove = (ev) => {
-      customW.value = Math.max(SIDEBAR_MIN_WIDTH, Math.round(startW + ev.clientX - startX))
-    }
-    const onUp = () => {
-      dragResizer.value = false
-      window.removeEventListener(POINTER_MOVE_EVT, onMove)
-      window.removeEventListener(POINTER_UP_EVT, onUp)
-      if (customW.value > SIDEBAR_MIN_WIDTH) writeWidth()
-    }
-    window.addEventListener(POINTER_MOVE_EVT, onMove)
-    window.addEventListener(POINTER_UP_EVT, onUp)
+    startDrag(e, {
+      onMoveApply: (clientX) => {
+        customW.value = Math.max(SIDEBAR_MIN_WIDTH, Math.round(startW + clientX - startX))
+      },
+      onUp: () => {
+        dragResizer.value = false
+        if (customW.value > SIDEBAR_MIN_WIDTH) writeWidth()
+      }
+    })
   }
 
   function writeWidth() {
@@ -61,14 +61,11 @@ export function useSidebarResize() {
 
   return {
     collapsed,
-    customW,
     hoverResizer,
     dragResizer,
-    setCollapsed,
     onCollapse,
     onExpand,
     onResizeStart,
     onResizeReset
   }
 }
-

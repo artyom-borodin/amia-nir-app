@@ -3,13 +3,12 @@ import { ENDPOINTS } from '../../constants/endpoints.js'
 import { FIELD_TYPES } from '../../constants/fieldTypes.js'
 import { LABEL_LEARNER, LABEL_WORK_TITLE, LABEL_WORK_TYPE, LABEL_COURSE, LABEL_SUPERVISOR, LABEL_PROBLEM_GROUP, LABEL_RESULT_CATEGORY, LABEL_CONTEST } from '../../constants/labels.js'
 import { REPORT_COLUMN_LABELS } from '../../constants/reports.js'
-import { crudCreatePath } from '../../constants/routes.js'
-import { TEXT_ADD_CONTEST, TEXT_START_DATE, TEXT_END_DATE, TEXT_MONTH_DAY_HINT, TEXT_MSG_SUPERVISOR_REQUIRED, TEXT_MSG_WORK_TITLE_REQUIRED } from '../../constants/texts.js'
-import { COL_COURSE_W, COL_DATE_W, COL_SELECT_W } from '../../constants/ui.js'
+import { TABLE_STUDENT_FIO_PROP, TABLE_COURSE_PROP } from '../../constants/tables.js'
+import { TEXT_ADD_CONTEST, TEXT_START_DATE, TEXT_END_DATE, TEXT_MONTH_DAY_HINT, TEXT_MSG_SUPERVISOR_REQUIRED, TEXT_MSG_WORK_TITLE_REQUIRED, TEXT_MSG_CONTEST_REQUIRED, TEXT_MSG_RESULT_DATE_REQUIRED } from '../../constants/texts.js'
 import { requiredBlur, requiredChange } from '../../constants/validation.js'
-import { ID_COLUMN, LEARNER_FIELDS, LEARNER_FILTERS, PARTICIPANT_FIELDS, PARTICIPANT_FILTERS, courseField, emptyLearner, LOOKUP_ICONTAINS, dateRangeFilters, eventDateRangeFilters } from '../_shared.js'
+import { ID_COLUMN, LEARNER_FIELDS, LEARNER_FILTERS, PARTICIPANT_FIELDS, PARTICIPANT_FILTERS, courseField, emptyLearner, LOOKUP_ICONTAINS, dateRangeFilters, eventDateRangeFilters, makeAddRef } from '../_shared.js'
 export const FIELDS = [
-  { prop: 'contest', label: LABEL_CONTEST, type: FIELD_TYPES.REF, required: true, ref: ENDPOINTS.CONTEST_INFOS, addRoute: crudCreatePath(ENDPOINTS.CONTEST_INFOS), addLabel: TEXT_ADD_CONTEST },
+  { prop: 'contest', label: LABEL_CONTEST, type: FIELD_TYPES.REF, required: true, ...makeAddRef(ENDPOINTS.CONTEST_INFOS, TEXT_ADD_CONTEST) },
   { prop: 'result_date', label: REPORT_COLUMN_LABELS.result_date, type: FIELD_TYPES.DATE_MONTH, required: true, hint: TEXT_MONTH_DAY_HINT },
   ...LEARNER_FIELDS,
   courseField({ required: false }),
@@ -21,16 +20,16 @@ export const FIELDS = [
 ]
 export const COLUMNS = [
   ID_COLUMN,
-  { prop: 'student_fio', label: LABEL_LEARNER },
+  { prop: TABLE_STUDENT_FIO_PROP, label: LABEL_LEARNER },
   { prop: 'contest_title', label: REPORT_COLUMN_LABELS.contest_title },
-  { prop: 'contest_start_date', label: TEXT_START_DATE, width: COL_DATE_W },
-  { prop: 'contest_end_date', label: TEXT_END_DATE, width: COL_DATE_W },
-  { prop: 'result_date', label: REPORT_COLUMN_LABELS.result_date, width: COL_DATE_W },
-  { prop: 'get_course', label: LABEL_COURSE, width: COL_COURSE_W },
+  { prop: 'contest_start_date', label: TEXT_START_DATE },
+  { prop: 'contest_end_date', label: TEXT_END_DATE },
+  { prop: 'result_date', label: REPORT_COLUMN_LABELS.result_date },
+  { prop: TABLE_COURSE_PROP, label: LABEL_COURSE },
   { prop: 'supervisor_display', label: LABEL_SUPERVISOR },
   { prop: 'work_title', label: LABEL_WORK_TITLE },
-  { prop: 'get_work_type', label: LABEL_WORK_TYPE, width: COL_DATE_W },
-  { prop: 'get_result_category', label: LABEL_RESULT_CATEGORY, width: COL_SELECT_W },
+  { prop: 'get_work_type', label: LABEL_WORK_TYPE },
+  { prop: 'get_result_category', label: LABEL_RESULT_CATEGORY },
   { prop: 'problem_group_name', label: LABEL_PROBLEM_GROUP }
 ]
 export const FILTERS = [
@@ -46,8 +45,8 @@ export const FILTERS = [
   PARTICIPANT_FILTERS.problem_group
 ]
 export const RULES = {
-  contest: [requiredChange('Выберите конкурс')],
-  result_date: [requiredChange('Укажите дату получения результата')],
+  contest: [requiredChange(TEXT_MSG_CONTEST_REQUIRED)],
+  result_date: [requiredChange(TEXT_MSG_RESULT_DATE_REQUIRED)],
   supervisor: [requiredChange(TEXT_MSG_SUPERVISOR_REQUIRED)],
   work_title: [requiredBlur(TEXT_MSG_WORK_TITLE_REQUIRED)]
 }

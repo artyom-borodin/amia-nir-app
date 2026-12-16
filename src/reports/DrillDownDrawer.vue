@@ -1,6 +1,6 @@
 <template>
   <el-drawer :model-value="modelValue" :title="title || TEXT_DRILL_TITLE" :size="drawerSize || DRAWER_DRILL_SIZE" :class="{ 'is-dragging': dragResizer }" @close="$emit(UPDATE_MODEL_EVENT, false)">
-    <div class="nir-resizer nir-drawer-resizer" :class="{ 'is-active': hoverResizer || dragResizer }" :title="TEXT_RESIZE_HINT" @pointerdown="onResizeStart" @dblclick="onResizeReset" @mouseenter="hoverResizer = true" @mouseleave="hoverResizer = false" />
+    <DragResizer extra-class="nir-drawer-resizer" :active="hoverResizer || dragResizer" :title="TEXT_RESIZE_HINT" @resize-start="onResizeStart" @resize-reset="onResizeReset" @resize-hover="(v) => (hoverResizer = v)" />
     <div class="nir-actions-bar">
       <ExportXlsxButton
         :mode="EXPORT_TARGET_DRILL"
@@ -20,7 +20,7 @@
         :empty-text="TEXT_EMPTY"
         class="nir-drill-table"
       >
-        <el-table-column v-for="c in columns" :key="c.prop" :prop="c.prop" :label="c.label" :min-width="TABLE_DRILL_MIN_WIDTH">
+        <el-table-column v-for="c in columns" :key="c.prop" :prop="c.prop" :label="c.label" :min-width="columnMinWidth(c.prop, c.width)">
           <template #default="scope">
             <TableCell :row="scope.row" :prop="c.prop" />
           </template>
@@ -35,7 +35,8 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { TEXT_DRILL_TITLE, TEXT_EMPTY, TEXT_RESIZE_HINT } from '../constants/texts.js'
-import { DRAWER_DRILL_SIZE, TABLE_ATTRS, TABLE_DRILL_MIN_WIDTH } from '../constants/ui.js'
+import { DRAWER_DRILL_SIZE, TABLE_ATTRS } from '../constants/ui.js'
+import { columnMinWidth } from '../utils/columnWidth.js'
 import { STORAGE_DRILL_WIDTH_KEY } from '../constants/api.js'
 import { UPDATE_MODEL_EVENT, EMIT_EXPORT } from '../constants/events.js'
 import { EXPORT_TARGET_DRILL } from '../constants/reports.js'
@@ -43,6 +44,7 @@ import { usePagination } from '../composables/usePagination.js'
 import { useDrawerResize } from '../composables/useDrawerResize.js'
 import NirPagination from '../components/NirPagination.vue'
 import TableCell from '../components/TableCell.vue'
+import DragResizer from '../components/DragResizer.vue'
 import ExportXlsxButton from './ExportXlsxButton.vue'
 
 const props = defineProps({

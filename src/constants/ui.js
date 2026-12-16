@@ -1,25 +1,107 @@
-import { TABLE_GROUP_RESULTS, TABLE_GROUP_DICTS, MENU_GROUP_REPORTS } from './tables.js'
+import {
+  TABLE_GROUP_RESULTS,
+  TABLE_GROUP_DICTS,
+  MENU_GROUP_REPORTS,
+  TABLE_STUDENT_FIO_PROP,
+  TABLE_MEMBERS_COUNT_PROP,
+  TABLE_COURSE_PROP
+} from './tables.js'
 
 export const UI_PAGE_SIZE = 20
+export const DELETE_BATCH_SIZE = 10
 export const UI_DICT_CACHE_LIMIT = 2000
 export const UI_DICT_SEARCH_LIMIT = 50
 export const UI_SEARCH_DEBOUNCE_MS = 300
 export const UI_BLOB_REVOKE_TIMEOUT_MS = 1000
+export const UI_ROUTE_LOAD_TIMEOUT_MS = 15000
 export const UI_MOBILE_BP = 768
 
-export const TABLE_ID_WIDTH = 72
+export const TABLE_ID_WIDTH = 88
 export const TABLE_SELECTION_WIDTH = 46
-export const TABLE_MIN_WIDTH = 150
-export const TABLE_DEFAULT_MIN_WIDTH = 180
 export const TABLE_ACTIONS_WIDTH = 200
-export const TABLE_MAX_HEIGHT = 'var(--nir-table-max-h, var(--nir-table-max-h-fallback))'
+const TABLE_MAX_HEIGHT = 'var(--nir-table-max-h, var(--nir-table-max-h-fallback))'
 export const TABLE_SUMMARY_LABEL_MIN_WIDTH = 240
 export const TABLE_SUMMARY_VALUE_MIN_WIDTH = 140
 export const TABLE_SUMMARY_VALUE_WIDTH = 170
-export const TABLE_DRILL_MIN_WIDTH = 160
-export const COL_DATE_W = 130
-export const COL_COURSE_W = 80
-export const COL_SELECT_W = 170
+export const TABLE_MIN_WIDTH = 150
+
+export const COLUMN_WIDTHS = Object.freeze({
+  title: 280,
+  report_title: 280,
+  work_title: 280,
+  exhibition_title: 280,
+  circle_name: 280,
+  name: 280,
+  members_fio: 280,
+  fio: 220,
+  student: 220,
+  pps: 220,
+  supervisor: 220,
+  [TABLE_STUDENT_FIO_PROP]: 220,
+  supervisor_display: 220,
+  president_fund: 220,
+  label: 240,
+  category: 240,
+  department: 240,
+  faculty: 240,
+  circle: 240,
+  founder: 240,
+  founder_name: 240,
+  subdivision: 240,
+  group: 240,
+  group_name: 240,
+  organization_name: 240,
+  organization: 240,
+  problem_group_name: 240,
+  conference_title: 240,
+  contest_title: 240,
+  learner_category: 240,
+  output_data: 240,
+  get_activity_type: 200,
+  activity_type: 200,
+  conference_level: 170,
+  contest_level: 170,
+  get_level: 170,
+  reports_count: 170,
+  gifted_db: 170,
+  get_pub_type: 170,
+  pub_type: 170,
+  get_result_category: 170,
+  year: 130,
+  academic_year: 130,
+  date: 130,
+  act_date: 130,
+  result_date: 130,
+  start_date: 130,
+  end_date: 130,
+  conference_start_date: 130,
+  conference_end_date: 130,
+  contest_start_date: 130,
+  contest_end_date: 130,
+  get_work_type: 130,
+  work_type: 130,
+  diploma_1: 130,
+  diploma_2: 130,
+  diploma_3: 130,
+  has_certificate: 130,
+  has_printed: 130,
+  has_department_report: 130,
+  has_electronic: 130,
+  has_print: 130,
+  department_name: 130,
+  city: 130,
+  conference_city: 130,
+  contest_city: 130,
+  act_number: 130,
+  order_number: 130,
+  get_result: 130,
+  result: 130,
+  course: 120,
+  [TABLE_COURSE_PROP]: 120,
+  [TABLE_MEMBERS_COUNT_PROP]: 120,
+  members: 120
+})
+
 export const PAGE_SIZES = [10, 20, 50, 100]
 export const PAGER_COUNT = 5
 
@@ -29,23 +111,19 @@ export const ORDER_DESC_PREFIX = '-'
 
 export const SIDEBAR_MIN_WIDTH = 0
 export const SIDEBAR_WIDTH_VAR = '--nir-sidebar-custom-w'
-export function cssVar(name) {
-  return 'var(' + name + ')'
-}
-
 export const DRAWER_FORM_SIZE = 'var(--nir-drawer-form-size)'
 export const DRAWER_DRILL_SIZE = 'var(--nir-drawer-drill-size)'
 export const EXPORT_DIALOG_WIDTH = 'var(--nir-export-dialog-w)'
 export const DRAWER_MIN_WIDTH = 320
 export const DRAWER_MAX_WIDTH_RATIO = 0.9
 
-export const TABLE_LAYOUT_AUTO = 'auto'
+const TABLE_LAYOUT_AUTO = 'auto'
 export const TABLE_SORT_CUSTOM = 'custom'
 export const TABLE_FIXED_RIGHT = 'right'
 export const TABLE_ID_PROP = 'id'
 export const PAGINATION_LAYOUT = 'total, sizes, prev, pager, next'
 
-export function onTableCellMouseEnter(_row, column, cell) {
+function onTableCellMouseEnter(_row, column, cell) {
   if (!column || !column.property || column.property === TABLE_ID_PROP || !cell) return
   if (cell.querySelector('.nir-cell-card-trigger')) {
     cell.removeAttribute('title')
@@ -73,14 +151,18 @@ export const BTN_SUCCESS = 'success'
 export const BTN_WARNING = 'warning'
 
 export const CONFIRM_BOX_CLASS = 'nir-confirm-box'
+export const TABLE_HEADER_CELL_CLASS = 'nir-th'
+export const TABLE_FOOTER_CLASS = 'nir-table-footer'
+export const REPORT_FOOTER_CLASS = 'nir-report-footer'
+export const FILTER_EXTRA_CLASS = 'nir-extra'
 export const CONFIRM_DANGER_BTN_CLASS = 'el-button--danger'
 export const REF_POPPER_CLASS = 'nir-ref-popper'
-export const ENTITY_POPOVER_CLASS = 'nir-entity-popover'
-export const POPOVER_TRIGGER_HOVER = 'hover'
-export const POPOVER_WIDTH = 'var(--nir-ref-popper-w)'
+const ENTITY_POPOVER_CLASS = 'nir-entity-popover'
+const POPOVER_TRIGGER_HOVER = 'hover'
+const POPOVER_WIDTH = 'var(--nir-ref-popper-w)'
 export const POPOVER_SHOW_AFTER_MS = 200
-export const POPOVER_HIDE_AFTER_MS = 80
-export const POPOVER_PLACEMENT = 'top-start'
+const POPOVER_HIDE_AFTER_MS = 80
+const POPOVER_PLACEMENT = 'top-start'
 export const MULTI_CARD_PREVIEW_LIMIT = 2
 export const SHORT_META_LIMIT = 3
 
@@ -94,7 +176,7 @@ export const ENTITY_POPOVER_ATTRS = Object.freeze({
 })
 
 export const TAG_EFFECT_LIGHT = 'light'
-export const REF_OPTION_BADGE_CLASS = 'nir-ref-option-badge'
+const REF_OPTION_BADGE_CLASS = 'nir-ref-option-badge'
 
 export const CARD_TAG_ATTRS = Object.freeze({
   size: UI_SIZE_SMALL,
@@ -128,40 +210,6 @@ export const CHART_GRID_PAD = Object.freeze({
   containLabel: true
 })
 
-export const BADGE_SUCCESS_PROPS = Object.freeze([
-  'diploma_1',
-  'gifted_db',
-  'president_fund'
-])
-export const BADGE_WARNING_PROPS = Object.freeze([
-  'diploma_2',
-  'diploma_3'
-])
-export const BADGE_INFO_PROPS = Object.freeze([
-  'get_course',
-  'course',
-  'academic_year',
-  'year'
-])
-export const BADGE_TAG_PROPS = Object.freeze([
-  ...BADGE_INFO_PROPS,
-  'get_pub_type',
-  'get_work_type',
-  'get_level',
-  'get_result_category',
-  'get_result',
-  'get_activity_type',
-  'pub_type',
-  'work_type',
-  'result_category',
-  'result',
-  'activity_type',
-  'conference_level',
-  'contest_level',
-  'category',
-  'learner_category'
-])
-
 export const POINTER_MOVE_EVT = 'pointermove'
 export const POINTER_UP_EVT = 'pointerup'
 export const WINDOW_RESIZE_EVT = 'resize'
@@ -171,4 +219,3 @@ export const DICT_VALUE_FIELD = 'id'
 export const DICT_LABEL_FIELD = 'name'
 export const DICT_FULL_NAME_FIELD = 'get_full_name'
 export const DICT_SUBDIVISION_FIELD = 'subdivision_name'
-export const FILTER_SEARCH_PROP = 'search'

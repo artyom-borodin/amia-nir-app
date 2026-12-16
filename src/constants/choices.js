@@ -1,23 +1,16 @@
 import { TITLE_SEPARATOR } from './formats.js'
 import { TEXT_YES, TEXT_NO } from './texts.js'
 
-export const RESULT_NO_CATEGORY = 'Без категории'
+const RESULT_NO_CATEGORY = 'Без категории'
+
+export const DIPLOMA_1_VALUE = 'Диплом 1 степени'
+export const DIPLOMA_2_VALUE = 'Диплом 2 степени'
+export const DIPLOMA_3_VALUE = 'Диплом 3 степени'
+const FIRST_PLACE_VALUE = 'Первое место'
 
 export const SUCCESS_CHOICE_VALUES = Object.freeze([
-  'Диплом 1 степени',
-  'Первое место',
-  'Статья ВАК',
-  'Международная',
-  'Международный'
-])
-
-export const WARNING_CHOICE_VALUES = Object.freeze([
-  'Диплом 2 степени',
-  'Диплом 3 степени',
-  'Второе место',
-  'Третье место',
-  'Республиканская',
-  'Республиканский'
+  DIPLOMA_1_VALUE,
+  FIRST_PLACE_VALUE
 ])
 
 export const COURSE = [
@@ -57,12 +50,12 @@ export const CONTEST_LEVEL = [
 ]
 export const CONTEST_RESULT = [
   { value: RESULT_NO_CATEGORY, label: RESULT_NO_CATEGORY },
-  { value: 'Диплом 1 степени', label: 'Диплом 1 степени' },
-  { value: 'Диплом 2 степени', label: 'Диплом 2 степени' },
-  { value: 'Диплом 3 степени', label: 'Диплом 3 степени' }
+  { value: DIPLOMA_1_VALUE, label: DIPLOMA_1_VALUE },
+  { value: DIPLOMA_2_VALUE, label: DIPLOMA_2_VALUE },
+  { value: DIPLOMA_3_VALUE, label: DIPLOMA_3_VALUE }
 ]
 export const EXHIBITION_RESULT = [
-  { value: 'Первое место', label: 'Первое место' },
+  { value: FIRST_PLACE_VALUE, label: FIRST_PLACE_VALUE },
   { value: 'Второе место', label: 'Второе место' },
   { value: 'Третье место', label: 'Третье место' },
   { value: RESULT_NO_CATEGORY, label: RESULT_NO_CATEGORY }

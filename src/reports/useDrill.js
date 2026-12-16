@@ -9,8 +9,6 @@ import {
 } from '../constants/reports.js'
 import { columnsFromKeys, formatDrillTitle, isTechnicalKey, isPlainObject } from './reportHelpers.js'
 
-export { isTechnicalKey, TOTALS_DRILL_KEY }
-
 function resolveRowKind(r) {
   const matched = DRILL_ROW_KIND_RULES.find((rule) => rule.field in r)
   return matched ? matched.kind : DRILL_ROW_DEFAULT_KIND
@@ -26,7 +24,7 @@ function rowDedupKey(r) {
   return ''
 }
 
-export function resolveDrillDetails(data, key, col) {
+function resolveDrillDetails(data, key, col) {
   if (key === TOTALS_DRILL_KEY) {
     const allDetails = data?.details
     if (isPlainObject(allDetails) && col) {
@@ -57,7 +55,7 @@ export function resolveDrillDetails(data, key, col) {
   return Array.isArray(details) ? details : []
 }
 
-export function buildDrillColumns(rows) {
+function buildDrillColumns(rows) {
   const first = rows[0]
   if (!first || typeof first !== 'object') return []
   const seen = new Set()

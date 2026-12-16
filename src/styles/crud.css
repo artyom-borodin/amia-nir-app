@@ -99,9 +99,7 @@
 
 :is(.nir-filter-grid, .nir-period-grid) .el-form-item__label {
   font-size: var(--nir-label-size);
-  font-weight: var(--nir-font-weight-semibold);
   line-height: var(--nir-lh-label);
-  color: var(--nir-color-hint);
   margin-bottom: var(--nir-gap-3xs);
   padding: 0;
   white-space: normal;
@@ -146,10 +144,6 @@
   display: none;
 }
 
-.nir-filter-contents {
-  display: contents;
-}
-
 .nir-table-card .el-card__body {
   padding: 0;
 }
@@ -167,20 +161,17 @@
   align-items: center;
   justify-content: center;
   height: var(--nir-badge-h);
-  padding: 0 var(--nir-badge-pad-x);
+  padding: 0;
+  white-space: nowrap;
   font-family: var(--nir-font-mono);
   font-size: var(--nir-font-size-xs);
   line-height: var(--nir-lh-none);
   font-weight: var(--nir-font-weight-semibold);
   color: var(--nir-color-muted);
-  background: var(--nir-color-soft-bg);
-  border: var(--nir-border-w) solid var(--nir-color-border-subtle);
-  border-radius: var(--nir-radius-chip);
-  box-sizing: border-box;
 }
 
 .nir-cell-tag {
-  font-weight: var(--nir-font-weight-medium);
+  font-weight: var(--nir-font-weight-semibold);
   max-width: 100%;
 }
 
@@ -380,7 +371,7 @@
   gap: var(--nir-gap-xs);
   padding: var(--nir-gap-2xs) var(--nir-gap-sm);
   border-bottom: var(--nir-border-w) solid var(--nir-color-border-subtle);
-  background: var(--nir-table-head-gradient);
+  background: var(--nir-color-table-head-bg);
 }
 
 .nir-ref-selected-title {
@@ -388,8 +379,6 @@
   align-items: center;
   gap: var(--nir-gap-2xs);
   font-size: var(--nir-font-size-xs);
-  font-weight: var(--nir-font-weight-semibold);
-  color: var(--nir-color-body);
 }
 
 :is(.nir-ref-selected-count, .nir-entity-popover-head-count, .nir-export-scope-badge) {
@@ -400,11 +389,11 @@
   height: var(--nir-count-badge-h);
   padding: 0 var(--nir-count-badge-pad-x);
   border-radius: var(--nir-radius-chip);
-  background: var(--nir-color-accent-bg);
-  border: var(--nir-border-w) solid var(--nir-color-accent-border);
-  color: var(--nir-color-accent-text);
+  background: var(--nir-color-soft-bg);
+  border: var(--nir-border-w) solid var(--nir-color-border-subtle);
+  color: var(--nir-color-body);
   font-size: var(--nir-font-size-xs);
-  font-weight: var(--nir-font-weight-bold);
+  font-weight: var(--nir-font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -451,8 +440,19 @@
 }
 
 .nir-ref-selected-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--nir-gap-3xs) var(--nir-gap-xs);
   font-size: var(--nir-font-size-xs);
   color: var(--nir-color-muted);
+}
+
+.nir-ref-selected-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--nir-gap-3xs);
+  min-width: 0;
 }
 
 .nir-ref-selected-remove {
@@ -492,7 +492,7 @@
   height: auto;
   padding: var(--nir-ref-option-pad);
   line-height: var(--nir-lh-tight);
-  border-bottom: var(--nir-border-w) solid var(--nir-color-border-subtle);
+  border-bottom: var(--nir-border-w) solid var(--nir-color-border);
   white-space: normal;
 }
 
@@ -500,12 +500,19 @@
   border-bottom: none;
 }
 
-.el-select-dropdown__item:has(> .nir-ref-option, > .nir-ref-option-simple):nth-child(even):not(.is-hovering):not(:hover) {
-  background-color: var(--nir-color-zebra-bg);
-}
-
 .el-select-dropdown__item:is(.is-hovering, .hover, :hover) {
   background-color: var(--nir-color-row-hover);
+}
+
+.nir-ref-popper .el-select-dropdown__item:has(> .nir-ref-option, > .nir-ref-option-simple):hover,
+.nir-ref-popper .el-select-dropdown__list:not(:has(> .el-select-dropdown__item:hover)) .el-select-dropdown__item:has(> .nir-ref-option, > .nir-ref-option-simple).is-hovering {
+  background-color: var(--nir-color-accent-bg);
+}
+
+.nir-ref-popper .el-select-dropdown__item:has(> .nir-ref-option, > .nir-ref-option-simple):hover .nir-ref-meta-key,
+.nir-ref-popper .el-select-dropdown__list:not(:has(> .el-select-dropdown__item:hover)) .el-select-dropdown__item:has(> .nir-ref-option, > .nir-ref-option-simple).is-hovering .nir-ref-meta-key,
+.nir-ref-popper .el-select-dropdown__list:has(> .el-select-dropdown__item:hover) .el-select-dropdown__item:has(> .nir-ref-option, > .nir-ref-option-simple).is-hovering:not(:hover) {
+  background-color: var(--nir-color-transparent);
 }
 
 .nir-ref-option {
@@ -518,6 +525,7 @@
 
 .nir-ref-option-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--nir-gap-xs);
@@ -525,7 +533,7 @@
 }
 
 .nir-ref-option-title {
-  flex: 1 1 auto;
+  flex: 1 1 var(--nir-ref-option-title-basis);
   min-width: 0;
   font-weight: var(--nir-font-weight-semibold);
   font-size: var(--nir-font-size-base);
@@ -535,47 +543,56 @@
 }
 
 .nir-ref-option-badge {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  max-width: 100%;
+  height: auto;
   font-weight: var(--nir-font-weight-semibold);
 }
 
-.nir-ref-option-sub {
-  font-size: var(--nir-font-size-xs);
-  color: var(--nir-color-muted);
-  line-height: var(--nir-lh-label);
+.nir-ref-option-badge .el-tag__content {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
   overflow-wrap: anywhere;
 }
 
-.nir-ref-option-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--nir-gap-3xs);
+.nir-ref-meta-list {
   margin-top: var(--nir-gap-3xs);
-}
-
-.nir-ref-meta-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--nir-gap-3xs);
-  padding: var(--nir-ref-chip-pad);
-  border-radius: var(--nir-radius-chip);
-  background: var(--nir-color-soft-bg);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
   border: var(--nir-border-w) solid var(--nir-color-border-subtle);
+  border-bottom: none;
+  border-radius: var(--nir-radius-chip);
+  overflow: hidden;
   font-size: var(--nir-font-size-xs);
-  font-weight: var(--nir-font-weight-medium);
   line-height: var(--nir-lh-tight);
   color: var(--nir-color-body);
   font-variant-numeric: tabular-nums;
 }
 
+:is(.nir-ref-meta-key, .nir-ref-meta-val) {
+  padding: var(--nir-gap-2xs) var(--nir-gap-xs);
+  border-bottom: var(--nir-border-w) solid var(--nir-color-border-subtle);
+}
+
 .nir-ref-meta-key {
+  background: var(--nir-color-table-head-bg);
+  border-right: var(--nir-border-w) solid var(--nir-color-border-subtle);
+}
+
+.nir-ref-meta-val {
+  min-width: 0;
+}
+
+:is(.nir-ref-selected-meta-label, .nir-ref-meta-key, .nir-filter-chip-key, .nir-ref-selected-title, .nir-active-filters-label) {
   color: var(--nir-color-muted);
   font-weight: var(--nir-font-weight-normal);
 }
 
-.nir-ref-meta-val {
+:is(.nir-ref-selected-meta-val, .nir-ref-meta-val) {
   color: var(--nir-color-ink);
   font-weight: var(--nir-font-weight-semibold);
+  overflow-wrap: anywhere;
 }
 
 .nir-ref-option-simple {
@@ -585,14 +602,17 @@
   line-height: var(--nir-lh-label);
 }
 
-.nir-ref-empty {
+:is(.nir-ref-empty, .nir-loading-state) {
   padding: var(--nir-card-pad-y) var(--nir-card-pad-x);
   text-align: center;
-  max-width: var(--nir-ref-popper-w);
   margin: 0 auto;
 }
 
-.nir-ref-empty-title {
+.nir-ref-empty {
+  max-width: var(--nir-ref-popper-w);
+}
+
+:is(.nir-ref-empty-title, .nir-loading-text) {
   font-size: var(--nir-font-size-sm);
   font-weight: var(--nir-font-weight-semibold);
   color: var(--nir-color-body);
@@ -606,7 +626,7 @@
   line-height: var(--nir-lh-label);
 }
 
-.nir-ref-loading-icon {
+.nir-loading-icon {
   font-size: var(--nir-font-size-lg);
   margin-bottom: var(--nir-gap-3xs);
   color: var(--nir-color-muted);
@@ -620,7 +640,7 @@
   box-sizing: border-box;
 }
 
-.nir-ref-popper .el-select-dropdown__loading .nir-ref-empty {
+.nir-ref-popper .el-select-dropdown__loading :is(.nir-ref-empty, .nir-loading-state) {
   margin: 0;
 }
 
@@ -704,8 +724,6 @@
 
 .nir-active-filters-label {
   font-size: var(--nir-font-size-xs);
-  font-weight: var(--nir-font-weight-semibold);
-  color: var(--nir-color-muted);
   margin-right: var(--nir-gap-3xs);
 }
 
@@ -728,11 +746,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.nir-filter-chip-key {
-  color: var(--nir-color-muted);
-  font-weight: var(--nir-font-weight-medium);
 }
 
 .nir-filter-chip-val {
@@ -896,12 +909,6 @@
   font-size: var(--nir-font-size-xs);
   color: var(--nir-color-muted);
   line-height: var(--nir-lh-tight);
-}
-
-.nir-export-scope-badge {
-  background: var(--nir-color-soft-bg);
-  border-color: var(--nir-color-border-subtle);
-  color: var(--nir-color-body);
 }
 
 :is(.nir-export-check-grid.el-checkbox-group, .nir-export-opts-list) {

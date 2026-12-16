@@ -23,7 +23,10 @@
         <el-input v-else-if="f.type === FIELD_TYPES.TEXTAREA" v-model="local[f.prop]" type="textarea" :placeholder="f.placeholder" />
         <el-input v-else v-model="local[f.prop]" />
         <div v-if="f.hint" class="nir-form-hint">{{ f.hint }}</div>
-        <div v-if="eventPreview && f.prop === eventPreview.watchProp && eventInfo" class="nir-event-info">
+        <div v-if="eventPreview && f.prop === eventPreview.watchProp && eventLoading && local[f.prop]" class="nir-event-info">
+          <LoadingState />
+        </div>
+        <div v-else-if="eventPreview && f.prop === eventPreview.watchProp && eventInfo" class="nir-event-info">
           <el-descriptions :column="1" :size="UI_SIZE_SMALL" border>
             <el-descriptions-item :label="eventPreview.titleLabel">{{ eventInfo.title }}</el-descriptions-item>
             <el-descriptions-item :label="TEXT_START_DATE">{{ eventInfo.start_date }}</el-descriptions-item>
@@ -36,6 +39,7 @@
     </el-form>
   </div>
 </template>
+
 <script setup>
 import { ref } from 'vue'
 import { getEndpoint } from '../constants/tables.js'
@@ -49,7 +53,8 @@ import { FIELD_TYPES } from '../constants/fieldTypes.js'
 import { UI_SIZE_SMALL } from '../constants/ui.js'
 import { UPDATE_MODEL_EVENT } from '../constants/events.js'
 import ReferenceSelect from './ReferenceSelect.vue'
-import { useSyncedLocal, validateForm } from '../composables/useSyncedLocal.js'
+import LoadingState from './LoadingState.vue'
+import { useSyncedLocal } from '../composables/useSyncedLocal.js'
 import { useDateMonth, DATE_MODE_DATE, DATE_MODE_MONTH } from '../composables/useDateMonth.js'
 import { useEventInfo } from '../composables/useEventInfo.js'
 
@@ -66,7 +71,7 @@ const emit = defineEmits([UPDATE_MODEL_EVENT])
 const { dateMode, applyModel, onModeChange } = useDateMonth(props.fields)
 const { local } = useSyncedLocal(props, emit, (v) => applyModel(v))
 const formRef = ref(null)
-const { eventInfo } = useEventInfo(
+const { eventInfo, loading: eventLoading } = useEventInfo(
   props.eventPreview?.endpoint,
   props.eventPreview ? () => local.value[props.eventPreview.watchProp] : null
 )
@@ -76,7 +81,13 @@ function onRefChange(prop, val) {
 }
 
 async function validate() {
-  return validateForm(formRef)
+  if (!formRef.value) return true
+  try {
+    await formRef.value.validate()
+    return true
+  } catch (e) {
+    return false
+  }
 }
 defineExpose({ validate })
 </script>

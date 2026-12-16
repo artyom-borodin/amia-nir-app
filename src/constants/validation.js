@@ -1,5 +1,5 @@
 export const TRIGGER_BLUR = 'blur'
-export const TRIGGER_CHANGE = 'change'
+const TRIGGER_CHANGE = 'change'
 
 export const ACADEMIC_YEAR_RE = /^\d{4}\/\d{4}$/
 export const YEAR_OR_ACADEMIC_YEAR_RE = /^(\d{4}|\d{4}\/\d{4})$/

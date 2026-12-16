@@ -2,7 +2,13 @@ import { ref, computed, watch } from 'vue'
 import { useReport } from './useReport.js'
 import { usePagination } from './usePagination.js'
 import { useReportFiltersStore } from '../stores/reportFilters.js'
-import { REPORT_HIDDEN_COLUMNS, REPORT_ROW_KEYS, REPORT_STRATEGY_SOME_ARRAY } from '../constants/reports.js'
+import {
+  REPORT_HIDDEN_COLUMNS,
+  REPORT_ROW_KEYS,
+  REPORT_STRATEGY_SOME_ARRAY,
+  REPORT_FILTER_FIELDS,
+  resolveReportFilterDefs
+} from '../constants/reports.js'
 import { useDrill } from '../reports/useDrill.js'
 import {
   reportItems,
@@ -16,12 +22,13 @@ import {
   isDrillableTotal
 } from '../reports/reportHelpers.js'
 import { formatCourseLabel } from '../constants/texts.js'
+import { buildFieldLabels } from '../utils/format.js'
 
 export function useReportPage(kind, options = {}) {
-  const hidden = options.hiddenColumns ?? REPORT_HIDDEN_COLUMNS[kind] ?? []
+  const hidden = REPORT_HIDDEN_COLUMNS[kind] ?? []
   const rowKeys = REPORT_ROW_KEYS[kind] ?? { key: ['key', 'id'], label: ['name', 'key'] }
-  const keyPriority = options.keyPriority ?? rowKeys.key
-  const labelPriority = options.labelPriority ?? rowKeys.label
+  const keyPriority = rowKeys.key
+  const labelPriority = rowKeys.label
   const extraGuard = options.extraGuard ?? null
   const objectStrategy = options.objectStrategy ?? REPORT_STRATEGY_SOME_ARRAY
   const reloadOnPeriodChange = options.reloadOnPeriodChange ?? false
@@ -30,7 +37,7 @@ export function useReportPage(kind, options = {}) {
   store.ensure(kind)
   const period = ref({ ...store.byKind[kind].period })
   const filters = ref({ ...store.byKind[kind].filters })
-  const { data, loading, error, exporting, load, exportXlsx, exportDrill } = useReport(kind)
+  const { data, loading, error, fieldErrors, exporting, load, exportXlsx, exportDrill } = useReport(kind)
   const { drawer, drillTitle, drillRows, drillColumns, drillKey, drillCol, onDrill } = useDrill(data)
 
   const items = computed(() => reportItems(data.value))
@@ -70,9 +77,12 @@ export function useReportPage(kind, options = {}) {
     return undefined
   }
 
+  const fieldLabels = buildFieldLabels(resolveReportFilterDefs(REPORT_FILTER_FIELDS[kind]))
+
   async function onLoad() {
     store.setPeriod(kind, { ...period.value })
     store.setFilters(kind, { ...filters.value })
+    resetPage()
     await load(period.value, filters.value)
   }
 
@@ -80,6 +90,7 @@ export function useReportPage(kind, options = {}) {
     store.reset(kind)
     period.value = { ...store.byKind[kind].period }
     filters.value = { ...store.byKind[kind].filters }
+    resetPage()
     await load(period.value, filters.value)
   }
 
@@ -98,6 +109,8 @@ export function useReportPage(kind, options = {}) {
     data,
     loading,
     error,
+    fieldErrors,
+    fieldLabels,
     exporting,
     items,
     columns,
@@ -113,8 +126,6 @@ export function useReportPage(kind, options = {}) {
     drillColumns,
     onDrill,
     canDrill,
-    keyOf,
-    labelOf,
     onCell,
     onCourseCell,
     onTotalCell,

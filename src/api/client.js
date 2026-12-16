@@ -2,7 +2,6 @@ import axios from 'axios'
 import { getAccess, getRefresh, setTokens, clearTokens } from './tokens.js'
 import {
   API_BASE_URL,
-  API_TIMEOUT_MS,
   API_TOKEN_REFRESH_URL,
   API_AUTH_HEADER,
   API_NO_REFRESH_TEXT,
@@ -14,6 +13,7 @@ import {
   ensureHeaders,
   parseTokenPair
 } from '../constants/api.js'
+import { API_TIMEOUT_MS } from '../constants/config.js'
 import { ROUTE_LOGIN } from '../constants/routes.js'
 
 export const api = axios.create({

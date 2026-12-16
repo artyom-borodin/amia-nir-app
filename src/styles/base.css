@@ -4,8 +4,6 @@ body {
   font-size: var(--nir-font-size-base);
   line-height: var(--nir-lh-base);
   background-color: var(--nir-color-app-bg);
-  background-image: var(--nir-bg-canvas-gradient);
-  background-attachment: fixed;
   color: var(--nir-color-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,9 +24,7 @@ body {
 }
 
 :is(.el-drawer__header, .el-drawer__footer) {
-  background: var(--nir-glass-bg);
-  backdrop-filter: var(--nir-blur-bar);
-  -webkit-backdrop-filter: var(--nir-blur-bar);
+  background: var(--nir-color-card-bg);
 }
 
 .el-drawer__header {
@@ -95,9 +91,8 @@ body {
   .el-button--primary:not(.is-link):not(.is-text):not(.is-plain),
   .el-pagination.is-background .el-pager li.is-active
 ) {
-  background: var(--nir-primary-gradient);
+  background: var(--el-color-primary);
   border: var(--nir-border-w) solid var(--el-color-primary);
-  box-shadow: var(--nir-shadow-btn-primary);
   color: var(--nir-hero-text);
 }
 
@@ -105,39 +100,38 @@ body {
   .el-button--primary:not(.is-link):not(.is-text):not(.is-plain):not(.is-disabled),
   .el-pagination.is-background .el-pager li.is-active:not(.is-disabled)
 ):is(:hover, :focus-visible) {
-  background: var(--nir-primary-gradient-hover);
+  background: var(--el-color-primary-light-3);
   border-color: var(--el-color-primary-light-3);
-  box-shadow: var(--nir-shadow-btn-primary-hover);
 }
 
 .el-button--success:not(.is-link):not(.is-text):not(.is-plain) {
-  background: var(--nir-success-gradient);
+  background: var(--el-color-success);
   border-color: var(--el-color-success);
-  box-shadow: var(--nir-shadow-btn-success);
 }
 
 .el-button--success:not(.is-link):not(.is-text):not(.is-plain):not(.is-disabled):is(:hover, :focus-visible) {
-  background: var(--nir-success-gradient-hover);
+  background: var(--el-color-success-light-3);
   border-color: var(--el-color-success-light-3);
-  box-shadow: var(--nir-shadow-btn-success-hover);
 }
 
 .el-button--danger:not(.is-link):not(.is-text):not(.is-plain) {
-  background: var(--nir-danger-gradient);
+  background: var(--el-color-danger);
   border-color: var(--el-color-danger);
-  box-shadow: var(--nir-shadow-btn-danger);
 }
 
 .el-button--danger:not(.is-link):not(.is-text):not(.is-plain):not(.is-disabled):is(:hover, :focus-visible) {
-  background: var(--nir-danger-gradient-hover);
+  background: var(--el-color-danger-light-3);
   border-color: var(--el-color-danger-light-3);
-  box-shadow: var(--nir-shadow-btn-danger-hover);
 }
 
 .el-pagination.is-background :is(.btn-prev, .btn-next, .el-pager li) {
   border-radius: var(--nir-radius-block);
   font-variant-numeric: tabular-nums;
   box-sizing: border-box;
+}
+
+.el-pagination .el-select {
+  width: var(--nir-pagination-select-w);
 }
 
 .el-pagination.is-background :is(.btn-prev, .btn-next):is(:disabled, .is-disabled) {
@@ -169,7 +163,7 @@ body {
   padding: var(--nir-gap-sm) var(--nir-card-pad-x);
   padding-right: var(--nir-modal-head-pad-r);
   margin: 0;
-  background: var(--nir-table-head-gradient);
+  background: var(--nir-color-table-head-bg);
   border-bottom: var(--nir-border-w) solid var(--nir-color-border);
 }
 
@@ -226,9 +220,6 @@ body {
   flex: 0 0 auto;
   width: var(--nir-confirm-icon-box);
   height: var(--nir-confirm-icon-box);
-  border-radius: var(--nir-radius-block);
-  background: var(--el-color-danger-light-9);
-  border: var(--nir-border-w) solid var(--el-color-danger-light-8);
   color: var(--el-color-danger);
   font-size: var(--nir-confirm-icon-size);
   display: inline-flex;
@@ -260,9 +251,16 @@ body {
   margin-left: 0;
 }
 
-:is(.nir-form, .nir-login-form) .el-form-item__label {
-  font-weight: var(--nir-font-weight-semibold);
+:is(.nir-form, .nir-login-form, .nir-filter-form, .nir-period-form) .el-form-item__label,
+.nir-event-info .el-descriptions__label.el-descriptions__cell,
+.nir-error-field {
+  font-weight: var(--nir-font-weight-normal);
+  color: var(--nir-color-muted);
+}
+
+.nir-event-info .el-descriptions__content.el-descriptions__cell {
   color: var(--nir-color-ink);
+  font-weight: var(--nir-font-weight-semibold);
 }
 
 :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner) {
@@ -317,15 +315,13 @@ body {
 }
 
 :is(.el-checkbox__input.is-checked, .el-checkbox__input.is-indeterminate) .el-checkbox__inner {
-  background: var(--nir-primary-gradient);
+  background: var(--el-color-primary);
   border-color: var(--el-color-primary);
-  box-shadow: var(--nir-shadow-btn-primary);
 }
 
 .el-checkbox:not(.is-disabled):hover :is(.el-checkbox__input.is-checked, .el-checkbox__input.is-indeterminate) .el-checkbox__inner {
-  background: var(--nir-primary-gradient-hover);
+  background: var(--el-color-primary-light-3);
   border-color: var(--el-color-primary-light-3);
-  box-shadow: var(--nir-shadow-btn-primary-hover);
 }
 
 .el-checkbox__input.is-indeterminate .el-checkbox__inner::before {
@@ -382,7 +378,7 @@ body {
 }
 
 :is(.nir-table .nir-th, .nir-report-table th.el-table__cell, .nir-drill-table th.el-table__cell) {
-  background: var(--nir-table-head-gradient);
+  background: var(--nir-color-table-head-bg);
   font-weight: var(--nir-font-weight-bold);
   font-size: var(--nir-th-font-size);
   letter-spacing: var(--nir-th-letter-spacing);
@@ -399,8 +395,8 @@ body {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    transition-duration: var(--nir-duration-reduced-motion) !important;
+    animation-duration: var(--nir-duration-reduced-motion) !important;
   }
 }
 
@@ -486,6 +482,10 @@ body {
   color: var(--el-color-danger);
   font-size: var(--nir-label-size);
   line-height: var(--nir-lh-base);
+}
+
+.nir-error-text {
+  font-weight: var(--nir-font-weight-semibold);
 }
 
 * {

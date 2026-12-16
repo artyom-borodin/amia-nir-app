@@ -1,5 +1,5 @@
 const RAW_API_ROOT = import.meta.env.VITE_API_URL || ''
-export const TRAILING_SLASH_RE = /\/+$/
+const TRAILING_SLASH_RE = /\/+$/
 export const STORAGE_PREFIX = 'nir_'
 
 export const API_ROOT = RAW_API_ROOT.replace(TRAILING_SLASH_RE, '')
@@ -10,15 +10,10 @@ export const AUTH_HEADER_NAME = 'Authorization'
 
 export const APP_BASE_URL = import.meta.env.BASE_URL || '/'
 export const APP_LOCALE = 'ru'
-export const IS_DEV = Boolean(import.meta.env.DEV)
+const IS_DEV = Boolean(import.meta.env.DEV)
 
 export function validateEnv() {
-  const missing = []
-  if (!import.meta.env.VITE_API_URL) missing.push('VITE_API_URL')
-  if (missing.length && IS_DEV) {
-    console.error('[config] missing env: ' + missing.join(', ') + '. Using relative ' + API_PREFIX)
+  if (IS_DEV && !import.meta.env.VITE_API_URL) {
+    console.error('[config] missing env: VITE_API_URL. Using relative ' + API_PREFIX)
   }
-  return missing
 }
-
-validateEnv()

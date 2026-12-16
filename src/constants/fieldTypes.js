@@ -1,12 +1,12 @@
 export const FIELD_TYPE_TEXT = 'text'
-export const FIELD_TYPE_NUMBER = 'number'
+const FIELD_TYPE_NUMBER = 'number'
 export const FIELD_TYPE_DATE = 'date'
-export const FIELD_TYPE_MONTH = 'month'
+const FIELD_TYPE_MONTH = 'month'
 export const FIELD_TYPE_DATE_MONTH = 'datemonth'
 export const FIELD_TYPE_SELECT = 'select'
 export const FIELD_TYPE_REF = 'ref'
-export const FIELD_TYPE_BOOL = 'bool'
-export const FIELD_TYPE_TEXTAREA = 'textarea'
+const FIELD_TYPE_BOOL = 'bool'
+const FIELD_TYPE_TEXTAREA = 'textarea'
 
 export const FIELD_TYPES = {
   TEXT: FIELD_TYPE_TEXT,

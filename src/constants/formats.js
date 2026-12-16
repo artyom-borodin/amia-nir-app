@@ -8,6 +8,7 @@ export const INPUTMODE_NUMERIC = 'numeric'
 export const CSV_JOINER = ','
 export const LIST_JOINER = ', '
 export const KV_JOINER = ': '
+export const SEMICOLON_JOINER = '; '
 export const TITLE_SEPARATOR = ' - '
 export const DOT_JOINER = ' · '
 

@@ -8,7 +8,6 @@
   min-height: var(--nir-app-h-fallback);
   min-height: var(--nir-app-h);
   background-color: var(--nir-color-app-bg);
-  background-image: var(--nir-login-bg-gradient);
 }
 
 .nir-login-card {

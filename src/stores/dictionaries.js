@@ -3,16 +3,35 @@ import { makeCrud } from '../api/crud.js'
 import { UI_DICT_CACHE_LIMIT } from '../constants/ui.js'
 import { PAGINATION_LIMIT_KEY, isEmptyValue } from '../constants/api.js'
 import { STORE_DICTS } from '../constants/stores.js'
-import { getEndpoint, isServerSearchEndpoint } from '../constants/tables.js'
+import { getEndpoint } from '../constants/tables.js'
 import { buildOptionDescriptor, inferEndpointKind } from '../utils/entityCards.js'
 
 const inflight = {}
 const rowInflight = {}
+const CACHE_KEY_SEPARATOR = '|'
+let cacheGeneration = 0
 
 export function buildCacheKey(endpoint, params) {
   const norm = getEndpoint(endpoint)
   const sorted = Object.keys(params || {}).sort()
-  return norm + '|' + JSON.stringify(params || {}, sorted)
+  return norm + CACHE_KEY_SEPARATOR + JSON.stringify(params || {}, sorted)
+}
+
+function buildRowKey(norm, id) {
+  return norm + CACHE_KEY_SEPARATOR + id
+}
+
+function runTracked(map, key, pending, task) {
+  pending[key] = true
+  if (key in map) return map[key]
+  const generation = cacheGeneration
+  map[key] = task(generation).finally(() => {
+    if (generation === cacheGeneration) {
+      delete map[key]
+      delete pending[key]
+    }
+  })
+  return map[key]
 }
 
 export const useDictionariesStore = defineStore(STORE_DICTS, {
@@ -21,15 +40,16 @@ export const useDictionariesStore = defineStore(STORE_DICTS, {
     counts: {},
     byId: {},
     byLabel: {},
-    rowsById: {}
+    rowsById: {},
+    pending: {}
   }),
   actions: {
     indexRows(endpoint, rows) {
       const norm = getEndpoint(endpoint)
       const kind = inferEndpointKind(norm)
-      const idMap = { ...(this.byId[norm] || {}) }
-      const labelMap = { ...(this.byLabel[norm] || {}) }
-      const rowMap = { ...(this.rowsById[norm] || {}) }
+      const idMap = this.byId[norm] || (this.byId[norm] = {})
+      const labelMap = this.byLabel[norm] || (this.byLabel[norm] = {})
+      const rowMap = this.rowsById[norm] || (this.rowsById[norm] = {})
       for (const row of rows || []) {
         if (!row || isEmptyValue(row.id)) continue
         const { label, card } = buildOptionDescriptor(row, undefined, kind)
@@ -48,47 +68,34 @@ export const useDictionariesStore = defineStore(STORE_DICTS, {
       const norm = getEndpoint(endpoint)
       const key = buildCacheKey(norm, params)
       if (key in this.cache) return this.cache[key]
-      if (key in inflight) return inflight[key]
-      const promise = makeCrud(norm)
-        .list({ [PAGINATION_LIMIT_KEY]: UI_DICT_CACHE_LIMIT, ...params })
-        .then(({ results, count }) => {
-          this.cache[key] = results
-          this.counts[key] = count
-          this.indexRows(norm, results)
-          return results
+      return runTracked(inflight, key, this.pending, async (generation) => {
+        const { results, count } = await makeCrud(norm).list({
+          [PAGINATION_LIMIT_KEY]: UI_DICT_CACHE_LIMIT,
+          ...params
         })
-        .finally(() => {
-          delete inflight[key]
-        })
-      inflight[key] = promise
-      return promise
-    },
-    ensureEndpoint(endpoint) {
-      const norm = getEndpoint(endpoint)
-      const key = buildCacheKey(norm, {})
-      if (!(key in this.cache) && !(key in inflight)) {
-        this.load(norm, {}).catch(() => {})
-      }
+        if (generation !== cacheGeneration) return null
+        this.cache[key] = results
+        this.counts[key] = count
+        this.indexRows(norm, results)
+        return results
+      })
     },
     async fetchRow(endpoint, id) {
       if (isEmptyValue(id)) return null
       const norm = getEndpoint(endpoint)
       const cached = this.rowsById[norm]?.[id]
       if (cached) return cached
-      const key = norm + '|' + id
-      if (!rowInflight[key]) {
-        rowInflight[key] = makeCrud(norm)
-          .get(id)
-          .then((row) => {
-            if (row) this.indexRows(norm, [row])
-            return row || null
-          })
-          .catch(() => null)
-          .finally(() => {
-            delete rowInflight[key]
-          })
-      }
-      return rowInflight[key]
+      const key = buildRowKey(norm, id)
+      return runTracked(rowInflight, key, this.pending, async (generation) => {
+        try {
+          const row = await makeCrud(norm).get(id)
+          if (generation !== cacheGeneration) return null
+          if (row) this.indexRows(norm, [row])
+          return row || null
+        } catch {
+          return null
+        }
+      })
     },
     async ensureRows(endpoint, ids) {
       const norm = getEndpoint(endpoint)
@@ -102,15 +109,8 @@ export const useDictionariesStore = defineStore(STORE_DICTS, {
       const norm = getEndpoint(endpoint)
       const cached = this.byId[norm]?.[id]
       if (cached) return cached
-      if (!isServerSearchEndpoint(norm)) {
-        this.ensureEndpoint(norm)
-        return this.byId[norm]?.[id] || null
-      }
       this.fetchRow(norm, id)
       return null
-    },
-    getCard(endpoint, id) {
-      return this.ensureCard(endpoint, id)
     },
     peekCard(endpoint, id) {
       if (isEmptyValue(id)) return null
@@ -120,12 +120,21 @@ export const useDictionariesStore = defineStore(STORE_DICTS, {
       if (isEmptyValue(label)) return null
       return this.byLabel[getEndpoint(endpoint)]?.[String(label)] || null
     },
+    isCardPending(endpoint, id) {
+      if (this.peekCard(endpoint, id)) return false
+      const norm = getEndpoint(endpoint)
+      return !!this.pending[buildRowKey(norm, id)] || !!this.pending[buildCacheKey(norm, {})]
+    },
     clear() {
+      cacheGeneration += 1
       this.cache = {}
       this.counts = {}
       this.byId = {}
       this.byLabel = {}
       this.rowsById = {}
+      this.pending = {}
+      for (const key of Object.keys(inflight)) delete inflight[key]
+      for (const key of Object.keys(rowInflight)) delete rowInflight[key]
     }
   }
 })

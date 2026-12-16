@@ -47,7 +47,7 @@ export const NAV_GROUP_ICONS = Object.freeze({
   [TABLE_GROUP_DICTS]: Notebook
 })
 
-export const TABLE_ICONS = Object.freeze({
+const TABLE_ICONS = Object.freeze({
   [TABLE_KEYS.PUBLICATIONS]: Reading,
   [TABLE_KEYS.CONFERENCE_PARTS]: Microphone,
   [TABLE_KEYS.CONTEST_PARTS]: Trophy,
@@ -63,7 +63,7 @@ export const TABLE_ICONS = Object.freeze({
   [TABLE_KEYS.IMPLEMENTATION_ORGANIZATIONS]: Suitcase
 })
 
-export const REPORT_ICONS = Object.freeze({
+const REPORT_ICONS = Object.freeze({
   [REPORT_KIND_SUMMARY]: Histogram,
   [REPORT_KIND_DYNAMICS]: TrendCharts,
   [REPORT_KIND_STUDENT]: User,

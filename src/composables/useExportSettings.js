@@ -16,9 +16,8 @@ import {
   QUERY_HIDE_ZERO_ROWS,
   QUERY_EXPORT_SCOPE
 } from '../constants/api.js'
+import { DIPLOMA_TRUE, DIPLOMA_FALSE } from '../constants/diploma.js'
 import {
-  DIPLOMA_TRUE,
-  DIPLOMA_FALSE,
   EXPORT_TARGET_REPORT,
   EXPORT_TARGET_CRUD,
   EXPORT_MODE_NONE,

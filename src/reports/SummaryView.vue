@@ -1,9 +1,9 @@
 <template>
   <div class="nir-page">
     <ReportFilterPanel v-model:period="period" v-model:filters="filters" :fields="REPORT_FILTER_FIELDS[KIND]" @update:period="onChange" @search="onLoad" />
-    <ErrorAlert :message="error" />
+    <ErrorAlert :message="error" :fields="fieldErrors" :field-labels="fieldLabels" />
     <ReportActions :kind="KIND" :loading="loading" :exporting="exporting" @load="onLoad" @reset="onReset" @export="onExport" />
-    <el-card v-loading="loading" class="nir-report-card" :shadow="UI_CARD_SHADOW">
+    <el-card v-loading="loading" :element-loading-text="TEXT_LOADING" class="nir-report-card" :shadow="UI_CARD_SHADOW">
       <div v-if="data">
         <div class="nir-hint nir-hint-top">{{ TEXT_DRILL_HINT }}</div>
         <div class="nir-report-scroll">
@@ -36,7 +36,7 @@
 <script setup>
 import { computed } from 'vue'
 import { getReportIcon } from '../constants/icons.js'
-import { REPORT_FILTER_FIELDS, SUMMARY_METRIC_LABELS } from '../constants/reports.js'
+import { REPORT_FILTER_FIELDS, SUMMARY_METRIC_LABELS, REPORT_STRATEGY_KEYS_LENGTH } from '../constants/reports.js'
 import ErrorAlert from '../components/ErrorAlert.vue'
 import NirPagination from '../components/NirPagination.vue'
 import DrillDownDrawer from './DrillDownDrawer.vue'
@@ -44,10 +44,10 @@ import ReportFilterPanel from './ReportFilterPanel.vue'
 import ReportCell from './ReportCell.vue'
 import ReportActions from './ReportActions.vue'
 import { useReportPage } from '../composables/useReportPage.js'
-import { TEXT_DRILL_HINT, TEXT_EMPTY, TEXT_REPORT_IDLE, TEXT_METRIC, TEXT_COUNT } from '../constants/texts.js'
+import { TEXT_DRILL_HINT, TEXT_EMPTY, TEXT_LOADING, TEXT_REPORT_IDLE, TEXT_METRIC, TEXT_COUNT } from '../constants/texts.js'
 import { TABLE_ATTRS, TABLE_SUMMARY_LABEL_MIN_WIDTH, TABLE_SUMMARY_VALUE_MIN_WIDTH, TABLE_SUMMARY_VALUE_WIDTH, UI_CARD_SHADOW } from '../constants/ui.js'
 import { REPORT_KIND_SUMMARY } from '../constants/tables.js'
-import { normalizeSummary, hasSummaryDetails, isPositiveNumber } from './reportHelpers.js'
+import { normalizeSummary, hasDetails, isPositiveNumber } from './reportHelpers.js'
 
 const KIND = REPORT_KIND_SUMMARY
 const {
@@ -56,6 +56,8 @@ const {
   data,
   loading,
   error,
+  fieldErrors,
+  fieldLabels,
   exporting,
   drawer,
   drillTitle,
@@ -80,6 +82,6 @@ const pagedSummary = computed(() => paginateRows(summaryRows.value))
 
 function canDrillSummary(row) {
   if (!isPositiveNumber(row.value)) return false
-  return hasSummaryDetails(data.value, row.key)
+  return hasDetails(data.value, row.key, undefined, { missing: true, objectStrategy: REPORT_STRATEGY_KEYS_LENGTH })
 }
 </script>

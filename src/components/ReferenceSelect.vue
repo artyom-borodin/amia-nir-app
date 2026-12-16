@@ -9,7 +9,7 @@
         remote
         clearable
         :remote-method="search"
-        :loading="loading"
+        :loading="loading || selectedLoading"
         :placeholder="effectivePlaceholder"
         :popper-class="REF_POPPER_CLASS"
         class="nir-ref-select"
@@ -56,10 +56,7 @@
           <EntityCard :card="o.card" :label="o.label" />
         </el-option>
         <template #loading>
-          <div class="nir-ref-empty">
-            <el-icon class="is-loading nir-ref-loading-icon"><Loading /></el-icon>
-            <div class="nir-ref-empty-title">{{ TEXT_LOADING }}</div>
-          </div>
+          <LoadingState />
         </template>
         <template #empty>
           <div class="nir-ref-empty">
@@ -81,7 +78,8 @@
           {{ TEXT_CLEAR_ALL }}
         </el-button>
       </div>
-      <div class="nir-ref-selected-list">
+      <LoadingState v-if="selectedLoading" />
+      <div v-else class="nir-ref-selected-list">
         <div v-for="item in selectedItems" :key="item.value" class="nir-ref-selected-row">
           <div class="nir-ref-selected-main">
             <el-popover v-if="item.card && item.card.rich" v-bind="ENTITY_POPOVER_ATTRS">
@@ -93,7 +91,11 @@
               <EntityCard :card="item.card" :label="item.label" />
             </el-popover>
             <span v-else class="nir-ref-selected-name">{{ item.label }}</span>
-            <span v-if="item.shortMeta" class="nir-ref-selected-sub">{{ item.shortMeta }}</span>
+            <span v-if="item.shortMetaItems && item.shortMetaItems.length" class="nir-ref-selected-sub">
+              <span v-for="(m, idx) in item.shortMetaItems" :key="idx" class="nir-ref-selected-meta">
+                <MetaItem :label="m.label" :value="m.value" key-class="nir-ref-selected-meta-label" val-class="nir-ref-selected-meta-val" />
+              </span>
+            </span>
           </div>
           <button
             type="button"
@@ -110,9 +112,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Loading } from '@element-plus/icons-vue'
 import { useDictionarySelect } from '../composables/useDictionarySelect.js'
 import {
   TEXT_ALL,
@@ -128,7 +129,6 @@ import {
   TEXT_NO_LEARNER_GROUPS_HINT,
   TEXT_NO_SEARCH_RESULTS,
   TEXT_NO_SEARCH_RESULTS_HINT,
-  TEXT_LOADING,
   TEXT_MULTI_SEARCH_PLACEHOLDER,
   TEXT_SELECTED_COUNT,
   TEXT_FOUND_COUNT,
@@ -140,7 +140,6 @@ import {
   UI_SIZE_SMALL,
   BTN_PRIMARY,
   BTN_DANGER,
-  DICT_VALUE_FIELD,
   DICT_LABEL_FIELD,
   REF_POPPER_CLASS,
   ENTITY_POPOVER_ATTRS,
@@ -151,13 +150,14 @@ import { getEndpoint } from '../constants/tables.js'
 import { isEmptyValue } from '../constants/api.js'
 import { UPDATE_MODEL_EVENT } from '../constants/events.js'
 import { unknownLabel } from '../features/_shared.js'
-import { buildShortMeta } from '../utils/entityCards.js'
+import { buildShortMetaItems } from '../utils/entityCards.js'
 import EntityCard from './EntityCard.vue'
+import MetaItem from './MetaItem.vue'
+import LoadingState from './LoadingState.vue'
 
 const props = defineProps({
   modelValue: { type: [String, Number, Array, null], default: null },
   endpoint: { type: String, required: true },
-  valueField: { type: String, default: DICT_VALUE_FIELD },
   labelField: { type: String, default: DICT_LABEL_FIELD },
   multiple: { type: Boolean, default: false },
   placeholder: { type: String, default: TEXT_ALL },
@@ -169,10 +169,9 @@ const props = defineProps({
 const emit = defineEmits([UPDATE_MODEL_EVENT])
 
 const router = useRouter()
-const { options, allOptions, loading, loaded, currentSearchText, search, loadMore, ensureSelected } =
+const { options, allOptions, loading, loaded, selectedLoading, currentSearchText, search, loadMore, ensureSelected } =
   useDictionarySelect(
     props.endpoint,
-    props.valueField,
     props.labelField,
     () => props.queryParams,
     (list) => {
@@ -193,7 +192,8 @@ watch(
   () => props.modelValue,
   () => {
     ensureSelected()
-  }
+  },
+  { immediate: true }
 )
 
 function onEndReached(direction) {
@@ -219,14 +219,14 @@ const selectedItems = computed(() =>
     if (found) {
       return {
         ...found,
-        shortMeta: buildShortMeta(found.card)
+        shortMetaItems: buildShortMetaItems(found.card)
       }
     }
     return {
       value: id,
       label: unknownLabel(id),
       card: null,
-      shortMeta: ''
+      shortMetaItems: []
     }
   })
 )
@@ -311,6 +311,4 @@ function goAdd() {
   const resolved = router.resolve(props.addRoute)
   window.open(resolved.href, NEW_TAB_TARGET)
 }
-
-onMounted(() => ensureSelected())
 </script>

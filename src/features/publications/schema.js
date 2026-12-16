@@ -3,8 +3,8 @@ import { ENDPOINTS } from '../../constants/endpoints.js'
 import { FIELD_TYPES } from '../../constants/fieldTypes.js'
 import { LABEL_LEARNER, LABEL_PROBLEM_GROUP, LABEL_PUB_TYPE, LABEL_CONFERENCE_LINK, LABEL_SUPERVISOR, LABEL_COURSE } from '../../constants/labels.js'
 import { REPORT_COLUMN_LABELS } from '../../constants/reports.js'
-import { TEXT_MSG_COURSE_REQUIRED, TEXT_MSG_SUPERVISOR_REQUIRED, requiredTitleMsg } from '../../constants/texts.js'
-import { COL_COURSE_W, COL_DATE_W, COL_SELECT_W } from '../../constants/ui.js'
+import { TEXT_MSG_COURSE_REQUIRED, TEXT_MSG_SUPERVISOR_REQUIRED, TEXT_MSG_PUB_TYPE_REQUIRED, requiredTitleMsg } from '../../constants/texts.js'
+import { TABLE_STUDENT_FIO_PROP, TABLE_COURSE_PROP } from '../../constants/tables.js'
 import { requiredBlur, requiredChange } from '../../constants/validation.js'
 import { ID_COLUMN, LEARNER_FIELDS, LEARNER_FILTERS, PARTICIPANT_FIELDS, PARTICIPANT_FILTERS, emptyLearner, getLearnerQuery, LOOKUP_ICONTAINS } from '../_shared.js'
 export const FIELDS = [
@@ -21,14 +21,14 @@ export const FIELDS = [
 ]
 export const COLUMNS = [
   ID_COLUMN,
-  { prop: 'student_fio', label: LABEL_LEARNER },
-  { prop: 'get_course', label: LABEL_COURSE, width: COL_COURSE_W },
+  { prop: TABLE_STUDENT_FIO_PROP, label: LABEL_LEARNER },
+  { prop: TABLE_COURSE_PROP, label: LABEL_COURSE },
   { prop: 'supervisor_display', label: LABEL_SUPERVISOR },
   { prop: 'title', label: REPORT_COLUMN_LABELS.title },
-  { prop: 'get_pub_type', label: LABEL_PUB_TYPE, width: COL_SELECT_W },
+  { prop: 'get_pub_type', label: LABEL_PUB_TYPE },
   { prop: 'output_data', label: REPORT_COLUMN_LABELS.output_data },
-  { prop: 'has_electronic', label: REPORT_COLUMN_LABELS.has_electronic, width: COL_DATE_W },
-  { prop: 'has_print', label: REPORT_COLUMN_LABELS.has_print, width: COL_DATE_W },
+  { prop: 'has_electronic', label: REPORT_COLUMN_LABELS.has_electronic },
+  { prop: 'has_print', label: REPORT_COLUMN_LABELS.has_print },
   { prop: 'conference_title', label: REPORT_COLUMN_LABELS.conference_title },
   { prop: 'problem_group_name', label: LABEL_PROBLEM_GROUP }
 ]
@@ -48,7 +48,7 @@ export const RULES = {
   course: [requiredChange(TEXT_MSG_COURSE_REQUIRED)],
   supervisor: [requiredChange(TEXT_MSG_SUPERVISOR_REQUIRED)],
   title: [requiredBlur(requiredTitleMsg('статьи'))],
-  pub_type: [requiredChange('Выберите вид публикации')]
+  pub_type: [requiredChange(TEXT_MSG_PUB_TYPE_REQUIRED)]
 }
 export function emptyForm() {
   return {

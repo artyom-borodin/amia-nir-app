@@ -1,7 +1,7 @@
 <template>
   <div class="nir-report-filters">
     <PeriodFilter :model-value="period" @update:modelValue="$emit(UPDATE_PERIOD_EVENT, $event)" />
-    <FilterPanel :model-value="filters" :show-actions="false" :show-search="false" collapsible @search="$emit(EMIT_SEARCH)">
+    <FilterPanel :model-value="filters" :show-actions="false" :show-search="false" @search="$emit(EMIT_SEARCH)">
       <ReportFilters :model-value="filters" :fields="fields" @update:modelValue="$emit(UPDATE_FILTERS_EVENT, $event)" />
     </FilterPanel>
     <ActiveFilterTags
@@ -24,10 +24,9 @@ import { UPDATE_PERIOD_EVENT, UPDATE_FILTERS_EVENT, EMIT_SEARCH } from '../const
 import { defaultFilters } from '../stores/reportFilters.js'
 import {
   REPORT_DIPLOMA_KEY,
-  resolveReportFilterDefs,
-  decodeDiploma,
-  encodeDiploma
+  resolveReportFilterDefs
 } from '../constants/reports.js'
+import { decodeDiploma, encodeDiploma } from '../constants/diploma.js'
 
 const props = defineProps({
   period: { type: Object, default: () => ({}) },
@@ -37,7 +36,7 @@ const props = defineProps({
 
 const emit = defineEmits([UPDATE_PERIOD_EVENT, UPDATE_FILTERS_EVENT, EMIT_SEARCH])
 
-const activeFilterDefs = computed(() => resolveReportFilterDefs(props.fields, true))
+const activeFilterDefs = computed(() => resolveReportFilterDefs(props.fields))
 
 const normalizedFilters = computed(() => ({
   ...(props.filters || {}),

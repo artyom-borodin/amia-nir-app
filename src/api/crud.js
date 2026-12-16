@@ -5,9 +5,9 @@ import {
   exportUrl,
   PAGINATION_RESULTS_KEY,
   PAGINATION_COUNT_KEY,
-  RESPONSE_TYPE_BLOB,
-  API_LONG_TIMEOUT_MS
+  RESPONSE_TYPE_BLOB
 } from '../constants/api.js'
+import { API_LONG_TIMEOUT_MS } from '../constants/config.js'
 
 function normalizeList(data) {
   if (data && Array.isArray(data[PAGINATION_RESULTS_KEY])) {
@@ -23,7 +23,6 @@ function normalizeList(data) {
 export function makeCrud(endpoint) {
   const base = baseUrl(endpoint)
   return {
-    endpoint,
     async list(params = {}) {
       const res = await api.get(base, { params })
       return normalizeList(res.data)
@@ -38,10 +37,6 @@ export function makeCrud(endpoint) {
     },
     async update(id, payload) {
       const res = await api.put(itemUrl(base, id), payload)
-      return res.data
-    },
-    async patch(id, payload) {
-      const res = await api.patch(itemUrl(base, id), payload)
       return res.data
     },
     async remove(id) {
