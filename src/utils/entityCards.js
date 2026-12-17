@@ -478,16 +478,36 @@ function memberRefs(row) {
   return refs
 }
 
+function performerRefs(row) {
+  const refs = []
+  const performers = Array.isArray(row?.performers) ? row.performers : []
+  for (const performer of performers) {
+    for (const spec of LEARNER_ENDPOINT_SPECS) {
+      const id = asNumber(performer[spec.idProps[0]])
+      if (id && id > 0) refs.push({ endpoint: spec.endpoint, id })
+    }
+  }
+  return refs
+}
+
 function resolveMemberCards(row, prop, store) {
   if (prop === TABLE_MEMBERS_COUNT_PROP && (!row[TABLE_MEMBERS_COUNT_PROP] || Number(row[TABLE_MEMBERS_COUNT_PROP]) <= 0)) {
     return null
   }
-  const cards = memberRefs(row)
+  if (prop === 'performers_count' && (!row.performers_count || Number(row.performers_count) <= 0)) {
+    return null
+  }
+  const cards = [...memberRefs(row), ...performerRefs(row)]
     .map((ref) => store?.peekCard(ref.endpoint, ref.id))
     .filter(Boolean)
   if (cards.length) return cards
-  if (Array.isArray(row.members_fio) && row.members_fio.length) {
-    return row.members_fio.map(plainCard)
+  const fioList = row.members_fio || row.performers_fio
+  if (Array.isArray(fioList) && fioList.length) {
+    return fioList.map(plainCard)
+  }
+  if (Array.isArray(row.performers) && row.performers.length) {
+    const performerFios = row.performers.map((p) => p.student_fio).filter(Boolean)
+    if (performerFios.length) return performerFios.map(plainCard)
   }
   return null
 }
@@ -512,8 +532,11 @@ export function resolveCellCardData(row, prop, store) {
     }
   }
 
-  if (prop === 'members_fio' || prop === TABLE_MEMBERS_COUNT_PROP) {
-    return { refs: memberRefs(row), cards: resolveMemberCards(row, prop, store) }
+  if (prop === 'members_fio' || prop === TABLE_MEMBERS_COUNT_PROP || prop === 'performers_fio' || prop === 'performers_count') {
+    return {
+      refs: [...memberRefs(row), ...performerRefs(row)],
+      cards: resolveMemberCards(row, prop, store)
+    }
   }
 
   if (prop === 'supervisor_display' || prop === 'pps') {

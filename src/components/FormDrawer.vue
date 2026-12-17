@@ -1,7 +1,7 @@
 <template>
   <el-drawer :model-value="modelValue" :size="drawerSize || DRAWER_FORM_SIZE" :class="{ 'is-dragging': dragResizer }" :close-on-click-modal="false" @close="$emit(UPDATE_MODEL_EVENT, false)">
     <DragResizer extra-class="nir-drawer-resizer" :active="hoverResizer || dragResizer" :title="TEXT_RESIZE_HINT" @resize-start="onResizeStart" @resize-reset="onResizeReset" @resize-hover="(v) => (hoverResizer = v)" />
-    <template #title>
+    <template #header>
       <span class="nir-drawer-title">{{ title }}</span>
     </template>
     <slot />

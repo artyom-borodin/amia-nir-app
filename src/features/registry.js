@@ -1,7 +1,7 @@
 import CrudListPage from './_components/CrudListPage.vue'
 import { TABLE_KEYS, ENDPOINTS } from '../constants/endpoints.js'
 import { REPORT_COLUMN_LABELS } from '../constants/reports.js'
-import { validateLearner, validateEventDates, normalizeMonths } from './_shared.js'
+import { validateLearner, validateEventDates, validateLearnerPeriods, normalizeMonths } from './_shared.js'
 import { COLUMNS as CirclesColumns, FILTERS as CirclesFilters, FIELDS as CirclesFields, RULES as CirclesRules, emptyForm as emptyCirclesForm } from './science-circles/schema.js'
 import { COLUMNS as GroupsColumns, FILTERS as GroupsFilters, FIELDS as GroupsFields, RULES as GroupsRules, emptyForm as emptyGroupsForm } from './problem-groups/schema.js'
 import { COLUMNS as FoundersColumns, FILTERS as FoundersFilters, FIELDS as FoundersFields, RULES as FoundersRules, emptyForm as emptyFoundersForm } from './founders/schema.js'
@@ -15,6 +15,7 @@ import { COLUMNS as ActsColumns, FILTERS as ActsFilters, FIELDS as ActsFields, R
 import { COLUMNS as ExhibColumns, FILTERS as ExhibFilters, FIELDS as ExhibFields, RULES as ExhibRules, emptyForm as emptyExhibForm } from './department-exhibitions/schema.js'
 import { COLUMNS as StatusesColumns, FILTERS as StatusesFilters, FIELDS as StatusesFields, RULES as StatusesRules, emptyForm as emptyStatusesForm } from './student-statuses/schema.js'
 import { COLUMNS as CircleReportsColumns, FILTERS as CircleReportsFilters, FIELDS as CircleReportsFields, RULES as CircleReportsRules, emptyForm as emptyCircleReportsForm } from './circle-reports/schema.js'
+import { COLUMNS as ResearchWorksColumns, FILTERS as ResearchWorksFilters, FIELDS as ResearchWorksFields, RULES as ResearchWorksRules, emptyForm as emptyResearchWorksForm } from './research-works/schema.js'
 
 function formProps(tableKey, fields, rules, eventPreview = null) {
   return { fields, rules, tableKey, eventPreview }
@@ -166,6 +167,17 @@ export const CRUD_LIST_MAP = {
       filterDefs: CircleReportsFilters,
       emptyForm: emptyCircleReportsForm,
       formProps: formProps(TABLE_KEYS.CIRCLE_REPORTS, CircleReportsFields, CircleReportsRules)
+    }
+  },
+  [TABLE_KEYS.RESEARCH_WORKS]: {
+    component: CrudListPage,
+    props: {
+      crudKey: TABLE_KEYS.RESEARCH_WORKS,
+      columns: ResearchWorksColumns,
+      filterDefs: ResearchWorksFilters,
+      emptyForm: emptyResearchWorksForm,
+      formProps: formProps(TABLE_KEYS.RESEARCH_WORKS, ResearchWorksFields, ResearchWorksRules),
+      validate: (form) => validateEventDates(form) || validateLearnerPeriods(form)
     }
   }
 }

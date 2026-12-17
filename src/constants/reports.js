@@ -23,7 +23,15 @@ import {
   LABEL_PROBLEM_GROUP,
   LABEL_EVENT_LEVEL,
   LABEL_EVENT_FOUNDER,
-  LABEL_DIPLOMA
+  LABEL_DIPLOMA,
+  LABEL_ACCEPTED_FOR_PUBLICATION,
+  LABEL_INFO_RECEIVED_DATE,
+  LABEL_REPORT_APPROVAL_DATE,
+  LABEL_BASIS,
+  LABEL_PLAN_ITEM,
+  LABEL_ADDITIONAL_INFO,
+  LABEL_PERFORMERS,
+  LABEL_PERFORMERS_COUNT
 } from './labels.js'
 import {
   TEXT_CITY,
@@ -192,7 +200,17 @@ export const REPORT_COLUMN_LABELS = {
   output_data: 'Выходные данные',
   has_electronic: 'Электронная версия',
   has_print: 'Печатное издание',
-  has_certificate: LABEL_CERTIFICATE
+  has_certificate: LABEL_CERTIFICATE,
+  accepted_for_publication: LABEL_ACCEPTED_FOR_PUBLICATION,
+  info_received_date: LABEL_INFO_RECEIVED_DATE,
+  start_date: TEXT_START_DATE,
+  end_date: TEXT_END_DATE,
+  report_approval_date: LABEL_REPORT_APPROVAL_DATE,
+  basis: LABEL_BASIS,
+  plan_item: LABEL_PLAN_ITEM,
+  additional_info: LABEL_ADDITIONAL_INFO,
+  performers_fio: LABEL_PERFORMERS,
+  performers_count: LABEL_PERFORMERS_COUNT
 }
 
 export function labelFor(key) {

@@ -5,7 +5,7 @@ import {
   LEARNER_KIND_STUDENT,
   LEARNER_KIND_FPK
 } from '../constants/choices.js'
-import { TEXT_LEARNER_REQUIRED, TEXT_FULL_NAME_LABEL, TEXT_CITY, TEXT_START_DATE, TEXT_END_DATE, TEXT_MSG_DATE_RANGE, TEXT_FOUNDER, TEXT_ADD_FOUNDER, TEXT_MSG_INTEGER, TEXT_ORG_PLACEHOLDER, TEXT_MSG_START_DATE_REQUIRED, TEXT_MSG_END_DATE_REQUIRED, TEXT_MSG_FOUNDER_REQUIRED, TEXT_MSG_CITY_REQUIRED, TEXT_SEARCH_ALL, requiredTitleMsg } from '../constants/texts.js'
+import { TEXT_LEARNER_REQUIRED, TEXT_FULL_NAME_LABEL, TEXT_CITY, TEXT_START_DATE, TEXT_END_DATE, TEXT_MSG_DATE_RANGE, TEXT_FOUNDER, TEXT_ADD_FOUNDER, TEXT_MSG_INTEGER, TEXT_ORG_PLACEHOLDER, TEXT_MSG_START_DATE_REQUIRED, TEXT_MSG_END_DATE_REQUIRED, TEXT_MSG_FOUNDER_REQUIRED, TEXT_MSG_CITY_REQUIRED, TEXT_SEARCH_ALL, TEXT_MSG_PERFORMER_LEARNER_REQUIRED, TEXT_MSG_PERFORMER_DATES_REQUIRED, TEXT_MSG_PERFORMER_DUPLICATE, requiredTitleMsg } from '../constants/texts.js'
 import { requiredBlur, requiredChange } from '../constants/validation.js'
 import { LABEL_START_DATE_FROM, LABEL_END_DATE_TO, LABEL_CADET, LABEL_STUDENT, LABEL_FPK_STUDENT, LABEL_CADETS, LABEL_STUDENTS, LABEL_FPK_STUDENTS, LABEL_SUPERVISOR, LABEL_COURSE, LABEL_PROBLEM_GROUP, LABEL_TITLE } from '../constants/labels.js'
 import { TABLE_ID_PROP } from '../constants/ui.js'
@@ -45,6 +45,10 @@ function pickLearnerKey(form) {
   const picked = LEARNER_KEYS.filter((k) => !isEmptyValue(form?.[k]))
   return picked.length === 1 ? picked[0] : ''
 }
+function learnerKeyOf(form) {
+  const key = pickLearnerKey(form)
+  return key ? key + ':' + form[key] : ''
+}
 export function applyLearnerExclusive(target, prop, value, emptyVal = null) {
   if (!target) return
   const nextVal = isEmptyValue(value) ? emptyVal : value
@@ -64,6 +68,36 @@ export function getLearnerQuery(form) {
 export function validateLearner(form) {
   if (pickLearnerKey(form)) return ''
   return TEXT_LEARNER_REQUIRED
+}
+export function emptyLearnerPeriod() {
+  return {
+    ...emptyLearner(),
+    participation_start_date: '',
+    participation_end_date: ''
+  }
+}
+export function validateLearnerPeriods(form) {
+  const list = Array.isArray(form?.performers) ? form.performers : []
+  const seen = new Set()
+  for (const item of list) {
+    if (!pickLearnerKey(item)) {
+      return TEXT_MSG_PERFORMER_LEARNER_REQUIRED
+    }
+    const start = item?.participation_start_date
+    const end = item?.participation_end_date
+    if (isEmptyValue(start) || isEmptyValue(end)) {
+      return TEXT_MSG_PERFORMER_DATES_REQUIRED
+    }
+    if (end < start) {
+      return TEXT_MSG_DATE_RANGE
+    }
+    const key = learnerKeyOf(item)
+    if (seen.has(key)) {
+      return TEXT_MSG_PERFORMER_DUPLICATE
+    }
+    seen.add(key)
+  }
+  return ''
 }
 const GROUP_MEMBER_DEFS = LEARNER_DEFS.map(({ listProp: prop, listLabel: label, ref }) => ({ prop, label, ref }))
 const GROUP_MEMBER_KEYS = GROUP_MEMBER_DEFS.map((d) => d.prop)
@@ -152,6 +186,16 @@ export function integerValidator(rule, value, callback) {
 }
 export function isRequired(f) {
   return Boolean(f && f.required)
+}
+export function isFieldDisabled(f, form) {
+  return Boolean(f && typeof f.disabledWhen === 'function' && f.disabledWhen(form))
+}
+export function emptyFieldValue(f) {
+  if (!f) return ''
+  if (f.type === FIELD_TYPES.BOOL) return false
+  if (f.type === FIELD_TYPES.REF) return f.multiple ? [] : null
+  if (f.type === FIELD_TYPES.LEARNER_PERIODS) return []
+  return ''
 }
 function normalizeMonth(value) {
   if (isEmptyValue(value)) {

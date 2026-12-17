@@ -138,6 +138,9 @@ export const TEXT_TABLE_CIRCLE_REPORTS = 'Доклады научного соо
 export const TEXT_TABLE_SCIENCE_CIRCLES = 'Научные сообщества (кружки)'
 export const TEXT_TABLE_PROBLEM_GROUPS = 'Проблемные группы (секции)'
 export const TEXT_TABLE_FOUNDERS = 'Учредители конкурсов и конференций'
+export const TEXT_TABLE_RESEARCH_WORKS = 'Научно-исследовательские работы'
+export const TEXT_ADD_PERFORMER = 'Добавить исполнителя'
+export const TEXT_NO_PERFORMERS = 'Исполнители не добавлены'
 
 export const TEXT_ORG_PLACEHOLDER = 'Название организации'
 export const TEXT_CIRCLE_PLACEHOLDER = 'Название научного сообщества (кружка)'
@@ -179,6 +182,10 @@ export const TEXT_MSG_RESULT_REQUIRED = 'Выберите результат'
 export const TEXT_MSG_ACTIVITY_TYPE_REQUIRED = 'Выберите вид деятельности'
 export const TEXT_MSG_ACT_DATE_REQUIRED = 'Укажите дату акта'
 export const TEXT_MSG_PUB_TYPE_REQUIRED = 'Выберите вид публикации'
+export const TEXT_MSG_INFO_RECEIVED_DATE_REQUIRED = 'Укажите дату поступления сведений'
+export const TEXT_MSG_PERFORMER_LEARNER_REQUIRED = 'Для каждого исполнителя выберите обучающегося'
+export const TEXT_MSG_PERFORMER_DATES_REQUIRED = 'Для каждого исполнителя укажите даты начала и окончания участия'
+export const TEXT_MSG_PERFORMER_DUPLICATE = 'Один обучающийся не может быть добавлен в исполнители дважды'
 
 export function requiredTitleMsg(entity) {
   return 'Укажите название ' + entity

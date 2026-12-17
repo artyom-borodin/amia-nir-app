@@ -11,6 +11,7 @@
         :remote-method="search"
         :loading="loading || selectedLoading"
         :placeholder="effectivePlaceholder"
+        :disabled="disabled"
         :popper-class="REF_POPPER_CLASS"
         class="nir-ref-select"
         @change="$emit(UPDATE_MODEL_EVENT, $event)"
@@ -162,6 +163,7 @@ const props = defineProps({
   multiple: { type: Boolean, default: false },
   placeholder: { type: String, default: TEXT_ALL },
   queryParams: { type: Object, default: undefined },
+  disabled: { type: Boolean, default: false },
   addRoute: { type: String, default: '' },
   addLabel: { type: String, default: '' }
 })
