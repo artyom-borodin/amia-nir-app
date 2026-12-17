@@ -31,7 +31,10 @@ import {
   LABEL_PLAN_ITEM,
   LABEL_ADDITIONAL_INFO,
   LABEL_PERFORMERS,
-  LABEL_PERFORMERS_COUNT
+  LABEL_PERFORMERS_COUNT,
+  LABEL_RESEARCH_WORK_NAME,
+  LABEL_PARTICIPATION_START_DATE,
+  LABEL_PARTICIPATION_END_DATE
 } from './labels.js'
 import {
   TEXT_CITY,
@@ -42,6 +45,7 @@ import {
   TEXT_TABLE_EXHIBITIONS,
   TEXT_TABLE_GIFTED,
   TEXT_TABLE_CIRCLE_REPORTS,
+  TEXT_TABLE_RESEARCH_WORKS,
   TEXT_STUDY_YEAR_LABEL,
   TEXT_COUNT,
   TEXT_END_DATE,
@@ -104,6 +108,7 @@ export const SUMMARY_METRIC_LABELS = {
   diploma_3: DIPLOMA_3_VALUE,
   acts: TEXT_TABLE_ACTS,
   exhibitions: TEXT_TABLE_EXHIBITIONS,
+  research_works: TEXT_TABLE_RESEARCH_WORKS,
   prize_places: 'Призовые места',
   gifted_db: 'Банк данных одарённой молодёжи',
   president_fund: 'Поощрения специального фонда Президента Республики Беларусь',
@@ -128,6 +133,7 @@ export const REPORT_COLUMN_LABELS = {
   founder: TEXT_FOUNDER,
   conferences: SUMMARY_METRIC_LABELS.conferences,
   publications: SUMMARY_METRIC_LABELS.publications,
+  research_works: SUMMARY_METRIC_LABELS.research_works,
   contests: SUMMARY_METRIC_LABELS.contests,
   acts: SUMMARY_METRIC_LABELS.acts,
   exhibitions: SUMMARY_METRIC_LABELS.exhibitions,
@@ -210,7 +216,10 @@ export const REPORT_COLUMN_LABELS = {
   plan_item: LABEL_PLAN_ITEM,
   additional_info: LABEL_ADDITIONAL_INFO,
   performers_fio: LABEL_PERFORMERS,
-  performers_count: LABEL_PERFORMERS_COUNT
+  performers_count: LABEL_PERFORMERS_COUNT,
+  research_work_name: LABEL_RESEARCH_WORK_NAME,
+  participation_start_date: LABEL_PARTICIPATION_START_DATE,
+  participation_end_date: LABEL_PARTICIPATION_END_DATE
 }
 
 export function labelFor(key) {
@@ -229,7 +238,7 @@ const CORE_WORK_METRICS = Object.freeze([
   'exhibitions'
 ])
 
-const DYNAMICS_METRIC_KEYS = Object.freeze([...CORE_WORK_METRICS, 'circle_reports'])
+const DYNAMICS_METRIC_KEYS = Object.freeze([...CORE_WORK_METRICS, 'research_works', 'circle_reports'])
 
 export const DYNAMICS_METRICS = Object.freeze(mapReportCols(DYNAMICS_METRIC_KEYS))
 
@@ -343,6 +352,7 @@ export const TECHNICAL_KEYS = Object.freeze([
 export const DRILL_ROW_KIND_RULES = Object.freeze([
   { field: 'report_title', kind: 'conf' },
   { field: 'pub_type', kind: 'pub' },
+  { field: 'research_work_name', kind: 'nir' },
   { field: 'result_date', kind: 'cont' },
   { field: 'act_date', kind: 'act' },
   { field: 'exhibition_title', kind: 'exhib' },
@@ -426,6 +436,7 @@ export const EXPORT_SCOPES = Object.freeze([
 const SUMMARY_METRIC_KEYS = Object.keys(SUMMARY_METRIC_LABELS)
 const LEARNER_ACHIEVEMENT_METRICS = [
   ...CORE_WORK_METRICS,
+  'research_works',
   'diplomas',
   'statuses',
   'gifted_db',
@@ -440,7 +451,7 @@ const REPORT_DETAIL_METRIC_KEYS = Object.freeze({
   [REPORT_KIND_DEPARTMENT]: ['supervisors', ...CORE_WORK_METRICS, 'problem_groups', 'members'],
   [REPORT_KIND_FACULTY]: ['students', ...LEARNER_REPORT_METRICS],
   [REPORT_KIND_CIRCLES]: ['problem_groups', 'members', 'conferences', 'publications', 'contests', 'reports'],
-  [REPORT_KIND_CATEGORY]: ['students', ...CORE_WORK_METRICS, 'total', REPORT_BY_COURSE_PROP],
+  [REPORT_KIND_CATEGORY]: ['students', ...CORE_WORK_METRICS, 'research_works', 'total', REPORT_BY_COURSE_PROP],
   [REPORT_KIND_STATUS]: ['students', 'gifted_db', 'president_fund'],
   [REPORT_KIND_FOUNDER]: ['conferences', 'conference_events', 'publications', 'contests', 'contest_events'],
   [REPORT_KIND_DYNAMICS]: DYNAMICS_METRIC_KEYS
