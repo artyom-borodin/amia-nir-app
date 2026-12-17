@@ -40,6 +40,10 @@ body {
   padding-top: var(--nir-gap-sm);
 }
 
+:is(.nir-main, .nir-report-card, .nir-table-card) .el-loading-mask {
+  position: fixed;
+}
+
 .nir-page {
   min-width: 0;
 }
